@@ -1,5 +1,7 @@
 # Mayores imperios de la historia
 
+*English: an interactive map and timeline of 17 of the largest empires in history, from the Achaemenids to the British Empire. The page is available in Spanish and English.*
+
 Página interactiva con un mapa del mundo y una línea temporal para explorar 17 grandes imperios, desde el aqueménida (550 a. C.) hasta la devolución de Hong Kong (1997): cómo crecen, cuándo alcanzan su máxima extensión, cómo se derrumban y con qué otros imperios coincidieron.
 
 **Ver la página:** https://kklykov.github.io/imperios/
@@ -11,6 +13,7 @@ Página interactiva con un mapa del mundo y una línea temporal para explorar 17
 - Abrir la ficha de cada imperio: fechas, capital, superficie en el mapa frente al máximo estimado, fase, causas de la caída y sus hitos principales, ubicados en el mapa.
 - «Recorrer su historia» reproduce solo la vida de un imperio, encuadrado en el mapa.
 - Atajos de teclado: barra espaciadora (reproducir/pausar), flechas (±1 año), Mayús + flechas (±10 años).
+- En español y en inglés: botón ES | EN en la cabecera. Por defecto usa el idioma del navegador y recuerda la elección; también se puede forzar con `?lang=es` o `?lang=en` en la dirección.
 
 Imperios incluidos: aqueménida, Alejandro Magno, maurya, Roma (república e imperio), Han, bizantino, omeya, Tang, abasí, mongol, otomano, inca, español, mogol, ruso (zarato e imperio), Qing y británico.
 
@@ -18,7 +21,8 @@ Imperios incluidos: aqueménida, Alejandro Magno, maurya, Roma (república e imp
 
 | Archivo | Contenido |
 | --- | --- |
-| `index.html` | La página: estilos, textos de los imperios y sus hitos, y toda la lógica. |
+| `index.html` | La página: estilos, lógica y datos estructurales de cada imperio (fechas, colores, fases, coordenadas de los hitos). |
+| `es.json`, `en.json` | Todos los textos en cada idioma: interfaz, fichas, fases e hitos (en el mismo orden que en `index.html`). Para añadir un idioma basta con traducir uno de estos archivos y añadir su código a `LANGS` y al selector. |
 | `imperios.json` | Fronteras de cada imperio en sus años clave (TopoJSON, objeto `keyframes`, propiedades `e` = imperio, `y` = año, `a` = superficie en miles de km²). |
 | `land.json` | Contorno de los continentes (Natural Earth 1:110m vía `world-atlas`). |
 | `scripts/build.py` | Script que genera las fronteras a partir de las fuentes. |
