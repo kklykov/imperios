@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mayores imperios de la historia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Spectral:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: a historical atlas you can play like a film
+   IDEA a museum atlas wall: one deep-sea world plate with a time ribbon underneath to scrub
+   PICTURE the world map, empires as coloured inks that grow and shrink; below, lanes that swell with each empire's size
+   COLOUR deep sea #0f2c35 field in both themes, slate land, one ink per empire; plain white / near-black around it
+   TYPE Spectral for the title and the year, Public Sans for everything else
+   LAYOUT laptop: title row, map with side panel, ribbon full width; phone: title, map, ribbon, then the panel */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1316);--ink:light-dark(#13201f,#e7eeec);--mute:light-dark(#566664,#95a6a3);--line:light-dark(#dde4e3,#1f2c30);--card:light-dark(#f2f5f4,#111c20);--sea:#0f2c35;--sea2:#133844;--land:#3b5259;--sel:#e2364b}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Public Sans",system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--sel);outline-offset:2px}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 350px;grid-template-areas:"head head" "map panel" "deck deck" "foot foot";column-gap:18px;padding:14px max(2vw,16px) 18px;max-width:1640px;margin:0 auto}
+header{grid-area:head;display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:8px 24px;padding-bottom:12px}
+h1{font:600 clamp(28px,3.1vw,40px)/1.05 Spectral,Georgia,serif;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.sub{margin:4px 0 0;color:var(--mute);font-size:15px}
+.now{display:flex;flex-wrap:wrap;align-items:center;gap:6px;justify-content:flex-end;max-width:760px}
+.now>span{font-size:14px;color:var(--mute);margin-right:2px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:5px 11px;font-size:14px;line-height:1.2;min-height:34px}
+.chip i{width:10px;height:10px;border-radius:50%;flex:none}
+.chip[aria-pressed=true]{border-color:var(--sel);box-shadow:inset 0 0 0 1px var(--sel)}
+.mapbox{grid-area:map;position:relative;height:clamp(340px,54vh,640px);background:var(--sea);border-radius:12px;overflow:hidden;touch-action:none}
+#map{position:absolute;inset:0;width:100%;height:100%;display:block}
+.sphere{fill:var(--sea2)}
+.grat{fill:none;stroke:#fff;stroke-opacity:.06;stroke-width:.6;vector-effect:non-scaling-stroke}
+.land{fill:var(--land)}
+.emp{opacity:.82;cursor:pointer}
+.emp path{stroke:rgba(5,20,25,.55);stroke-width:.6;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.emp path.on{stroke:#fff;stroke-width:1.6}
+.emp.sel{opacity:.92}
+.lbl{fill:#fff;font-weight:600;paint-order:stroke;stroke:rgba(10,30,36,.85);stroke-width:3.5px;stroke-linejoin:round;text-anchor:middle;pointer-events:none;font-size:12px}
+.pin circle{stroke:#fff;stroke-width:1.4;vector-effect:non-scaling-stroke;cursor:pointer}
+.yr{position:absolute;left:16px;top:12px;color:#fff;pointer-events:none;text-shadow:0 1px 8px rgba(0,0,0,.45)}
+#bigY{font:600 clamp(30px,4vw,50px)/1 Spectral,Georgia,serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+#bigSub{font-size:14px;opacity:.85;margin-top:4px}
+.zoom{position:absolute;right:12px;bottom:12px;display:flex;flex-direction:column;gap:6px}
+.zoom button{width:44px;height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(8,26,32,.78);color:#fff;font-size:20px;line-height:1}
+.zoom button:hover{background:rgba(8,26,32,.95)}
+#toasts{position:absolute;left:12px;bottom:12px;display:flex;flex-direction:column;gap:8px;width:min(340px,calc(100% - 80px));pointer-events:none}
+.toast{background:rgba(6,22,28,.9);color:#fff;border-radius:10px;padding:9px 12px;font-size:14px;line-height:1.35;border:1px solid rgba(255,255,255,.12)}
+.toast b{display:block;font-size:15px}
+.toast span{display:block;margin-top:2px}
+.toast small{display:flex;gap:6px;align-items:center;opacity:.8;font-size:13px}
+.toast small i{width:9px;height:9px;border-radius:50%}
+.pop{position:absolute;z-index:3;width:min(300px,calc(100% - 24px));background:var(--bg);color:var(--ink);border-radius:10px;padding:12px 14px;box-shadow:0 8px 30px rgba(0,0,0,.35);font-size:14px;line-height:1.4}
+.pop b{display:block;font-size:16px;margin:2px 0 4px}
+.pop small{color:var(--mute);display:flex;gap:6px;align-items:center}
+.pop small i{width:9px;height:9px;border-radius:50%}
+.pop button{position:absolute;right:4px;top:4px;width:36px;height:36px;border:0;background:none;font-size:20px;color:var(--mute)}
+.tip{position:absolute;z-index:2;pointer-events:none;background:rgba(6,22,28,.92);color:#fff;border-radius:8px;padding:6px 10px;font-size:13px;line-height:1.35;white-space:nowrap}
+.load{position:absolute;inset:0;display:grid;place-items:center;color:#cfe0e2;font-size:15px}
+.panel{grid-area:panel;height:clamp(340px,54vh,640px);overflow:auto;border:1px solid var(--line);border-radius:12px;padding:16px 16px 8px;background:var(--bg);scrollbar-width:thin}
+.ph{display:flex;gap:12px;align-items:flex-start}
+.ph .sw{width:14px;height:40px;border-radius:4px;flex:none;margin-top:3px}
+.ph h2{font:600 26px/1.1 Spectral,Georgia,serif;letter-spacing:-.01em;margin:0}
+.dates{margin:3px 0 0;color:var(--mute);font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0 10px}
+.stats>div{background:var(--card);border-radius:10px;padding:9px 11px}
+.k{display:block;font-size:13px;color:var(--mute)}
+.stats b{display:block;font-size:20px;line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stats span:last-child{font-size:13px;color:var(--mute)}
+.trend.up{color:light-dark(#11804a,#56d68f)}
+.trend.down{color:light-dark(#c0283a,#ff8592)}
+.phase{font-size:15px;margin:0 0 6px}
+.phase b{font-weight:600}
+.spark{position:relative;height:74px;margin:2px 0 8px}
+.spark svg{position:absolute;inset:0;width:100%;height:100%}
+.spark text{font-size:12px;fill:var(--mute)}
+.sum{margin:8px 0;font-size:15px}
+.fall,.cap{margin:6px 0;font-size:14px;color:var(--mute)}
+.fall b,.cap b{color:var(--ink);font-weight:600}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 14px}
+.btn{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:15px}
+.btn.pri{background:var(--sel);border-color:var(--sel);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.panel h3{font-size:15px;margin:4px 0 6px}
+.evs{list-style:none;margin:0;padding:0}
+.evs button{display:grid;grid-template-columns:5.6em minmax(0,1fr);column-gap:10px;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:8px 6px;border-radius:0}
+.evs li:first-child button{border-top:0}
+.evs button:hover{background:var(--card)}
+.ey{font-variant-numeric:tabular-nums;font-weight:600;font-size:14px;white-space:nowrap;grid-row:span 2}
+.et{font-weight:600;font-size:15px;line-height:1.3}
+.ed{font-size:14px;color:var(--mute);line-height:1.4}
+.evs .fut{opacity:.55}
+.evs .cur button{background:color-mix(in srgb,var(--sel) 16%,transparent)}
+.deck{grid-area:deck;margin-top:14px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
+.tp{display:flex;gap:6px}
+.tp button{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center}
+.tp button svg{width:20px;height:20px;fill:currentColor}
+.tp #play{width:56px;background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg{display:flex;align-items:center;gap:4px;font-size:14px;color:var(--mute)}
+.seg button{min-width:44px;height:40px;border-radius:9px;border:1px solid var(--line);background:none;color:var(--ink);font-size:14px;font-variant-numeric:tabular-nums}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chk{display:flex;align-items:center;gap:8px;font-size:14px;min-height:44px;cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:var(--sel)}
+#goto{display:flex;align-items:center;gap:6px;font-size:14px}
+#goto input{width:9em;height:40px;border:1px solid var(--line);border-radius:9px;background:var(--bg);padding:0 10px;font-size:16px}
+#goto button{height:40px;padding:0 12px;border-radius:9px;border:1px solid var(--line);background:var(--card);font-size:14px}
+.moments{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0 12px}
+.moments>span{font-size:14px;color:var(--mute);margin-right:2px}
+.tl{display:grid;grid-template-columns:132px minmax(0,1fr);background:var(--sea);border-radius:12px;padding:8px 12px 10px 0;color:#e9f1f1}
+.lbls{padding-top:52px}
+.lbls button{display:block;width:100%;height:var(--lh,18px);border:0;background:none;color:#cfdcdc;text-align:right;padding:0 10px 0 6px;font-size:13px;line-height:var(--lh,18px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lbls button:hover{color:#fff}
+.lbls button.on{color:#fff;font-weight:700}
+.trk{position:relative}
+#axis{display:block;width:100%;height:22px}
+#axis text{fill:#a9bdbe;font-size:12px}
+#rng{-webkit-appearance:none;appearance:none;display:block;width:calc(100% + 16px);margin:0 0 0 -8px;height:30px;background:transparent}
+#rng::-webkit-slider-runnable-track{height:4px;background:rgba(255,255,255,.22);border-radius:4px}
+#rng::-moz-range-track{height:4px;background:rgba(255,255,255,.22);border-radius:4px}
+#rng::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:26px;margin-top:-11px;border-radius:6px;background:#fff;border:0;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+#rng::-moz-range-thumb{width:16px;height:26px;border-radius:6px;background:#fff;border:0}
+#lanes{display:block;width:100%;cursor:pointer;touch-action:pan-y}
+#lanes .row.on{fill:rgba(255,255,255,.09)}
+#lanes .row{fill:transparent}
+#lanes .grid{stroke:rgba(255,255,255,.07)}
+#lanes .grid.big{stroke:rgba(255,255,255,.16)}
+#lanes .ph{stroke:#fff;stroke-width:1.5}
+footer{grid-area:foot;margin-top:12px;font-size:13px;color:var(--mute)}
+footer a{color:inherit}
+@media(max-width:900px){
+.app{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "map" "deck" "panel" "foot"}
+.mapbox{height:clamp(290px,78vw,520px)}
+.panel{height:auto;overflow:visible;margin-top:14px}
+.now{justify-content:flex-start}
+}
+@media(max-width:600px){
+.tl{grid-template-columns:86px minmax(0,1fr);padding-right:10px}
+.lbls button{font-size:12px;padding-right:6px}
+.yr{left:12px;top:10px}
+#bigSub{font-size:13px}
+.bar{gap:10px}
+.zoom button{width:40px;height:40px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div>
+      <h1>Mayores imperios de la historia</h1>
+      <p class="sub">17 imperios en 2.500 años. Reproduce, pausa o arrastra el tiempo y mira quién coexistía con quién.</p>
+    </div>
+    <div class="now" id="alive" aria-live="polite"></div>
+  </header>
+
+  <section class="mapbox" id="mapbox" aria-label="Mapa del mundo">
+    <svg id="map" role="img" aria-label="Mapa con la extensión de los imperios en el año seleccionado"></svg>
+    <div class="yr"><div id="bigY">117 d. C.</div><div id="bigSub"></div></div>
+    <div class="zoom">
+      <button id="zin" aria-label="Acercar">+</button>
+      <button id="zout" aria-label="Alejar">−</button>
+      <button id="zreset" aria-label="Ver el mundo entero">◎</button>
+    </div>
+    <div id="toasts" aria-live="polite"></div>
+    <div class="tip" id="tip" hidden></div>
+    <div class="pop" id="pop" hidden></div>
+    <div class="load" id="load">Cargando mapas…</div>
+  </section>
+
+  <aside class="panel" id="panel" aria-label="Ficha del imperio seleccionado"></aside>
+
+  <section class="deck" aria-label="Línea temporal">
+    <div class="bar">
+      <div class="tp">
+        <button id="b10" aria-label="Retroceder 10 años"></button>
+        <button id="b1" aria-label="Retroceder 1 año"></button>
+        <button id="play" aria-label="Reproducir"></button>
+        <button id="f1" aria-label="Avanzar 1 año"></button>
+        <button id="f10" aria-label="Avanzar 10 años"></button>
+      </div>
+      <div class="seg" id="spd" role="group" aria-label="Velocidad"><span>Años/s</span></div>
+      <div class="seg" id="mode" role="group" aria-label="Qué mostrar en el mapa"><span>Mapa</span><button data-m="all" aria-pressed="true">Todos</button><button data-m="one" aria-pressed="false">Solo el elegido</button></div>
+      <label class="chk"><input type="checkbox" id="pev"> Pausar en cada hito</label>
+      <form id="goto"><label for="gy">Ir al año</label><input id="gy" type="number" inputmode="numeric" placeholder="1492 o -323" min="-560" max="2000"><button type="submit">Ir</button></form>
+    </div>
+    <div class="moments" id="moments"><span>Momentos</span></div>
+    <div class="tl">
+      <div class="lbls" id="lbls"></div>
+      <div class="trk" id="trk">
+        <svg id="axis" aria-hidden="true"></svg>
+        <input type="range" id="rng" min="-560" max="2000" step="1" value="117" aria-label="Año">
+        <svg id="lanes" aria-label="Duración y tamaño de cada imperio; pulsa para elegir imperio y año"></svg>
+      </div>
+    </div>
+  </section>
+
+  <footer>Fronteras aproximadas a partir de <a href="https://github.com/aourednik/historical-basemaps">historical-basemaps</a> (A. Ourednik, GPL-3.0) y Natural Earth, con reconstrucciones propias entre mapas; el paso de un mapa al siguiente se interpola. La superficie «en el mapa» se mide sobre esos polígonos e incluye territorios reclamados o tributarios, por lo que puede diferir del máximo estimado por los historiadores (Taagepera, Turchin y otros). Las fechas antiguas son aproximadas.</footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<script>
+{
+// ---------------------------------------------------------------- content
+// ev: [año, lat, lon, título, descripción]
+const EMP = [
+{id:"persa",n:"Imperio aqueménida",s:"Persia aqueménida",c:"#5b8cff",from:-550,to:-330,cap:"Pasargada, Susa, Persépolis, Babilonia y Ecbatana",peak:[5.5,-500],
+sum:"Fundado por Ciro el Grande, fue el primer gran imperio multinacional: unió Egipto, Anatolia, Mesopotamia y el valle del Indo con un sistema de satrapías, el Camino Real y una notable tolerancia religiosa.",
+fall:"Las conquistas de Alejandro Magno entre 334 y 330 a. C.",
+ph:[[-550,-500,"Expansión"],[-500,-465,"Apogeo con Darío y Jerjes"],[-465,-336,"Estancamiento y revueltas"],[-336,-330,"Conquista macedonia"]],
+ev:[[-550,34.8,48.5,"Ciro une a medos y persas","Ciro II derrota a Astiages, toma Ecbatana y funda el Imperio aqueménida."],
+[-547,38.49,28.04,"Cae Lidia","Ciro vence a Creso y conquista Sardes, la capital lidia, con sus ricas minas de oro."],
+[-539,32.54,44.42,"Babilonia se rinde","Ciro entra en Babilonia sin combatir; el cilindro de Ciro proclama su tolerancia y los judíos pueden volver a Jerusalén."],
+[-530,30.19,53.17,"Muere Ciro el Grande","Cae en campaña en Asia central; su tumba se alza en Pasargada. Le sucede Cambises II."],
+[-525,31.04,32.55,"Conquista de Egipto","Cambises vence al faraón Psamético III en Pelusio y Egipto pasa a ser una satrapía."],
+[-522,34.39,47.44,"Darío I toma el poder","Reorganiza el imperio en satrapías, unifica pesos y monedas y graba su victoria en Behistún."],
+[-518,29.93,52.89,"Se construye Persépolis","Darío inicia la gran capital ceremonial, donde los pueblos sometidos llevaban sus tributos."],
+[-499,37.53,27.28,"Revuelta jónica","Las ciudades griegas de Asia Menor se rebelan con apoyo de Atenas; Mileto es arrasada en 494 a. C."],
+[-490,38.12,23.97,"Maratón","Los atenienses derrotan a la expedición de Darío en la llanura de Maratón."],
+[-480,37.95,23.57,"Termópilas y Salamina","Jerjes invade Grecia y quema Atenas, pero su flota es derrotada en Salamina."],
+[-404,30.96,30.77,"Egipto se independiza","Egipto se libera durante sesenta años; Artajerjes III lo reconquista en 343 a. C."],
+[-334,40.2,27.2,"Alejandro cruza a Asia","El rey macedonio vence a los sátrapas junto al río Gránico."],
+[-331,36.56,43.44,"Gaugamela","Darío III huye ante Alejandro; después caen Babilonia, Susa y Persépolis."],
+[-330,36.17,54.34,"Muerte de Darío III","Asesinado por el sátrapa Beso: fin de la dinastía aqueménida."]]},
+
+{id:"alejandro",n:"Imperio de Alejandro Magno",s:"Alejandro Magno",c:"#f6bd38",from:-336,to:-323,cap:"Pela; después, Babilonia",peak:[5.2,-323],
+sum:"En solo trece años, Alejandro de Macedonia derrotó al Imperio persa y llevó a su ejército desde Grecia hasta el Indo, fundando decenas de ciudades que extendieron la cultura griega por Oriente.",
+fall:"Muere sin heredero adulto y sus generales, los diádocos, se reparten el imperio.",
+ph:[[-336,-334,"Consolidación en Grecia"],[-334,-326,"Conquista de Persia"],[-326,-323,"Máxima extensión"]],
+ev:[[-336,40.48,22.32,"Alejandro, rey a los 20 años","Filipo II es asesinado en Egas y su hijo hereda Macedonia y la hegemonía sobre Grecia."],
+[-335,38.32,23.32,"Destrucción de Tebas","Arrasa la ciudad rebelde como advertencia al resto de Grecia."],
+[-334,40.2,27.2,"Batalla del Gránico","Primera victoria en Asia; las ciudades griegas de Jonia le abren sus puertas."],
+[-333,36.84,36.2,"Batalla de Isos","Derrota a Darío III en persona y captura a su madre, su esposa y sus hijas."],
+[-332,33.27,35.2,"Asedio de Tiro","Tras siete meses construye un dique hasta la isla y toma la ciudad; Egipto se le rinde."],
+[-331,31.2,29.92,"Fundación de Alejandría","Funda la ciudad que será el gran centro cultural del mundo helenístico."],
+[-331,36.56,43.44,"Gaugamela","Victoria decisiva: el Imperio persa queda en sus manos."],
+[-330,29.93,52.89,"Incendio de Persépolis","El palacio de los reyes persas arde, quizá como venganza por la quema de Atenas."],
+[-329,40.28,69.62,"Campañas en Asia central","Lucha contra la resistencia de Bactria y Sogdiana y funda Alejandría Escate, «la más lejana»."],
+[-327,36.76,66.9,"Boda con Roxana","Se casa con una noble bactriana y prepara la invasión de la India."],
+[-326,32.7,73.6,"Batalla del Hidaspes","Vence al rey Poro, pero sus tropas se amotinan en el río Hífasis y se niegan a seguir."],
+[-324,32.19,48.25,"Bodas de Susa","Alejandro y unos 90 oficiales se casan con nobles persas para fundir ambas élites."],
+[-323,32.54,44.42,"Muerte en Babilonia","Muere con 32 años; sus generales se reparten el imperio."]]},
+
+{id:"maurya",n:"Imperio maurya",s:"Maurya",c:"#ff8a3d",from:-322,to:-185,cap:"Pataliputra (actual Patna)",peak:[3.4,-250],
+sum:"Primer imperio que unificó casi todo el subcontinente indio. Bajo Ashoka, convertido al budismo tras la guerra de Kalinga, difundió edictos de tolerancia y misiones budistas por Asia.",
+fall:"Sucesores débiles, provincias que se independizan y el golpe del general Pushyamitra Shunga.",
+ph:[[-322,-268,"Expansión"],[-268,-232,"Apogeo con Ashoka"],[-232,-185,"Fragmentación"]],
+ev:[[-322,25.6,85.13,"Chandragupta funda el imperio","Con el consejo de Chanakya derroca a la dinastía Nanda y toma Pataliputra."],
+[-305,31.6,65.7,"Tratado con Seleuco","Tras la guerra con Seleuco I, los maurya obtienen Aracosia y Gandhara a cambio de 500 elefantes."],
+[-302,25.6,85.13,"Megástenes en Pataliputra","El embajador griego describe una capital inmensa y bien organizada."],
+[-297,17.4,78.5,"Bindusara","El hijo de Chandragupta extiende el dominio hacia el Decán."],
+[-268,25.6,85.13,"Ashoka sube al trono","Tras una dura lucha sucesoria empieza el reinado más célebre de la dinastía."],
+[-261,20.26,85.84,"Guerra de Kalinga","La conquista causa unos cien mil muertos; el remordimiento acerca a Ashoka al budismo."],
+[-257,21.52,70.46,"Edictos de Ashoka","Graba en rocas y columnas mensajes de tolerancia, no violencia y buen gobierno."],
+[-250,23.48,77.74,"Gran estupa de Sanchi","Ashoka patrocina monumentos budistas y envía misiones a Sri Lanka y Asia central."],
+[-232,25.6,85.13,"Muere Ashoka","Sus sucesores pierden el control de las provincias del sur y del noroeste."],
+[-185,25.6,85.13,"Fin de los maurya","El general Pushyamitra Shunga asesina al último emperador, Brihadratha."]]},
+
+{id:"roma",n:"Roma: república e imperio",s:"Roma",c:"#e2364b",from:-509,to:476,cap:"Roma; Mediolanum y Rávena en los siglos IV y V",peak:[5.0,117],
+sum:"De ciudad-estado del Lacio a dueña del Mediterráneo. La República conquistó Italia, Cartago y Grecia; el Imperio, desde Augusto, llevó su derecho, sus calzadas y su lengua de Britania a Mesopotamia.",
+fall:"Crisis económica y militar, división del imperio y presión de los pueblos germánicos en Occidente. Oriente sobrevivió como Imperio bizantino.",
+ph:[[-509,-264,"República: conquista de Italia"],[-264,-27,"República: expansión por el Mediterráneo"],[-27,117,"Alto Imperio: expansión"],[117,235,"Apogeo y pax romana"],[235,284,"Crisis del siglo III"],[284,395,"Bajo Imperio"],[395,476,"Colapso de Occidente"]],
+ev:[[-509,41.89,12.49,"Nace la República","Los romanos expulsan al rey Tarquinio el Soberbio y eligen cónsules anuales."],
+[-390,41.89,12.49,"Saqueo galo","Los galos de Breno derrotan a Roma en el Alia y saquean la ciudad (c. 390 a. C.)."],
+[-272,40.47,17.24,"Roma domina Italia","La toma de Tarento tras la guerra contra Pirro completa el control de la península."],
+[-264,38.19,15.55,"Primera guerra púnica","El choque con Cartago por Sicilia convierte a Roma en potencia naval."],
+[-216,41.3,16.13,"Cannas","Aníbal aniquila a un gran ejército romano en una de sus peores derrotas."],
+[-202,36.3,9.4,"Zama","Escipión vence a Aníbal en África; Cartago pierde su imperio."],
+[-146,36.85,10.32,"Destrucción de Cartago y Corinto","Roma arrasa ambas ciudades y crea las provincias de África y Macedonia."],
+[-52,47.54,4.5,"Alesia","Julio César derrota a Vercingétorix y completa la conquista de la Galia."],
+[-44,41.89,12.48,"Idus de marzo","César, dictador perpetuo, es asesinado en el Senado."],
+[-31,38.95,20.75,"Accio","Octavio vence a Marco Antonio y Cleopatra; Egipto es anexionado en el 30 a. C."],
+[-27,41.89,12.49,"Augusto, primer emperador","El Senado otorga a Octavio el título de Augusto: comienza el Imperio."],
+[9,52.41,8.13,"Teutoburgo","Los germanos de Arminio destruyen tres legiones; el Rin queda como frontera."],
+[43,51.29,1.33,"Conquista de Britania","Claudio desembarca en la isla, que será provincia durante casi cuatro siglos."],
+[64,41.89,12.49,"Incendio de Roma","Gran parte de la ciudad arde bajo Nerón, que culpa a los cristianos."],
+[116,33.09,44.58,"Trajano en Ctesifonte","Tras anexionar Dacia (106) toma la capital parta: máxima extensión del imperio."],
+[122,55.02,-2.29,"Muro de Adriano","Adriano renuncia a las conquistas orientales y fortifica las fronteras."],
+[212,41.89,12.49,"Edicto de Caracalla","Concede la ciudadanía romana a casi todos los habitantes libres del imperio."],
+[260,37.16,38.79,"Crisis del siglo III","Valeriano cae prisionero de los persas; el Imperio galo y Palmira se separan."],
+[273,34.55,38.27,"Aureliano reunifica","Somete Palmira y recupera la Galia (274), aunque abandona Dacia."],
+[284,40.77,29.92,"Diocleciano y la tetrarquía","Reparte el poder entre dos augustos y dos césares para gobernar mejor el imperio."],
+[313,45.46,9.19,"Edicto de Milán","Constantino y Licinio legalizan el cristianismo."],
+[330,41.01,28.98,"Constantinopla","Constantino inaugura su nueva capital en el antiguo Bizancio."],
+[395,45.46,9.19,"División definitiva","A la muerte de Teodosio, sus hijos Honorio y Arcadio se reparten Occidente y Oriente."],
+[410,41.89,12.49,"Alarico saquea Roma","Los visigodos saquean la ciudad por primera vez en ocho siglos."],
+[439,36.85,10.32,"Los vándalos toman Cartago","Occidente pierde África, su granero y principal fuente de impuestos."],
+[451,48.95,4.36,"Campos Cataláunicos","Aecio, con aliados visigodos, frena a Atila en la Galia."],
+[476,44.42,12.2,"Fin del Imperio de Occidente","Odoacro depone a Rómulo Augústulo y envía las insignias imperiales a Constantinopla."]]},
+
+{id:"han",n:"Dinastía Han",s:"Han",c:"#33c48d",from:-206,to:220,cap:"Chang'an; Luoyang desde el año 25",peak:[6.5,100],
+sum:"Segunda dinastía imperial china y una de sus edades de oro: hizo del confucianismo la doctrina de Estado, abrió la Ruta de la Seda y dio su nombre a la etnia mayoritaria del país, los han.",
+fall:"Intrigas de eunucos en la corte, rebeliones campesinas y caudillos militares que acaban repartiéndose China.",
+ph:[[-206,-141,"Consolidación"],[-141,-87,"Expansión con el emperador Wu"],[-87,9,"Apogeo del Han Occidental"],[9,25,"Interregno de Wang Mang"],[25,184,"Han Oriental"],[184,220,"Colapso"]],
+ev:[[-206,34.27,108.9,"Liu Bang toma el poder","Tras el hundimiento de la dinastía Qin, Liu Bang entra en Xianyang y funda los Han."],
+[-202,33.3,117.5,"Gaixia","Derrota a su rival Xiang Yu y se proclama emperador Gaozu, con capital en Chang'an."],
+[-200,40.08,113.3,"Cerco de Baideng","Rodeado por los xiongnu, el emperador pacta tributos y matrimonios (política heqin)."],
+[-141,34.27,108.9,"Emperador Wu","Su largo reinado (141–87 a. C.) adopta el confucianismo y lanza grandes conquistas."],
+[-138,40.14,94.66,"Viaje de Zhang Qian","El enviado imperial llega a Asia central: es el germen de la Ruta de la Seda."],
+[-119,38.93,100.45,"Victoria sobre los xiongnu","Los generales Wei Qing y Huo Qubing aseguran el corredor del Hexi."],
+[-111,23.13,113.26,"Conquista de Nanyue","Los Han anexionan el sur de China y el norte de Vietnam."],
+[-108,39.03,125.75,"Comandancias en Corea","Tras vencer a Gojoseon crean cuatro comandancias, entre ellas Lelang."],
+[-60,41.73,84.25,"Protectorado del Tarim","Se crea el Protectorado de las Regiones Occidentales sobre los oasis de la Ruta de la Seda."],
+[9,34.27,108.9,"Usurpación de Wang Mang","El regente funda la efímera dinastía Xin; sus reformas acaban en rebelión."],
+[25,34.62,112.45,"Han Oriental","Liu Xiu restaura la dinastía y traslada la capital a Luoyang."],
+[105,34.62,112.45,"El papel de Cai Lun","El eunuco Cai Lun perfecciona y difunde la fabricación de papel."],
+[166,34.62,112.45,"Embajada de «Da Qin»","Llegan a la corte viajeros que dicen representar al emperador romano."],
+[184,36.9,115.0,"Turbantes Amarillos","Una gran rebelión campesina de inspiración taoísta debilita a la dinastía."],
+[208,29.88,113.62,"Acantilados Rojos","Sun Quan y Liu Bei frenan a Cao Cao en el Yangtsé: China queda dividida."],
+[220,34.04,113.85,"Fin de los Han","Cao Pi obliga a abdicar al emperador Xian: empieza la era de los Tres Reinos."]]},
+
+{id:"bizantino",n:"Imperio bizantino",s:"Bizancio",c:"#a274ff",from:395,to:1453,cap:"Constantinopla (Nicea entre 1204 y 1261)",peak:[2.8,555],
+sum:"La mitad oriental del Imperio romano sobrevivió mil años más con capital en Constantinopla. Griego en la lengua y cristiano ortodoxo, fue escudo de Europa y puente cultural entre Oriente y Occidente.",
+fall:"Pérdidas sucesivas ante árabes, turcos selyúcidas, cruzados y, por último, otomanos.",
+ph:[[395,527,"Imperio romano de Oriente"],[527,565,"Reconquistas de Justiniano"],[565,717,"Pérdidas ante árabes y eslavos"],[717,867,"Resistencia"],[867,1025,"Renacimiento macedonio"],[1025,1204,"Declive y era Comneno"],[1204,1261,"Ocupación latina"],[1261,1453,"Agonía de los Paleólogos"]],
+ev:[[395,41.01,28.98,"Imperio de Oriente","Arcadio gobierna la mitad oriental desde Constantinopla."],
+[413,41.02,28.92,"Murallas de Teodosio","Una triple línea de muros protegerá la capital durante mil años."],
+[527,41.01,28.98,"Justiniano","Comienza un reinado que recopila el derecho romano en el Corpus Iuris Civilis."],
+[534,36.85,10.32,"Reconquista de África","Belisario destruye el reino vándalo en una campaña relámpago."],
+[537,41.008,28.98,"Santa Sofía","Se consagra la gran basílica, reconstruida tras la revuelta de Niká."],
+[541,41.01,28.98,"Peste de Justiniano","La primera gran pandemia de peste mata a millones en el Mediterráneo."],
+[554,44.42,12.2,"Italia recuperada","Termina la larga guerra gótica; Rávena es la capital bizantina en Italia."],
+[568,46.09,13.43,"Invasión lombarda","Los lombardos ocupan buena parte de Italia, apenas reconquistada."],
+[627,36.36,43.15,"Heraclio vence a Persia","La victoria de Nínive cierra la última gran guerra con los sasánidas."],
+[636,32.82,35.95,"Batalla del Yarmuk","Los árabes derrotan al ejército imperial: se pierden Siria y Palestina."],
+[642,31.2,29.92,"Cae Alejandría","Egipto, el granero del imperio, pasa a manos árabes."],
+[717,41.01,28.98,"Asedio árabe rechazado","Constantinopla resiste un año de asedio gracias a sus murallas y al fuego griego."],
+[1018,41.12,20.8,"Basilio II conquista Bulgaria","Apogeo del periodo medio: el imperio vuelve a dominar los Balcanes."],
+[1054,41.01,28.98,"Gran Cisma","Se rompen las Iglesias de Roma y Constantinopla."],
+[1071,39.15,42.53,"Manzikert","Los turcos selyúcidas vencen y capturan a Romano IV; Anatolia queda abierta."],
+[1204,41.01,28.98,"La Cuarta Cruzada saquea Constantinopla","Los cruzados fundan un Imperio latino; los bizantinos resisten en Nicea, Epiro y Trebisonda."],
+[1261,41.01,28.98,"Recuperación de la capital","Miguel VIII Paleólogo retoma Constantinopla."],
+[1354,40.41,26.67,"Los otomanos en Europa","Un terremoto permite a los otomanos ocupar Galípoli."],
+[1453,41.02,28.93,"Caída de Constantinopla","Mehmed II toma la ciudad el 29 de mayo; muere Constantino XI."]]},
+
+{id:"omeya",n:"Califato omeya",s:"Omeyas",c:"#3ccf6e",from:661,to:750,cap:"Damasco",peak:[11.1,720],
+sum:"Primera dinastía hereditaria del islam. Desde Damasco, en menos de un siglo extendió el califato desde la península ibérica hasta el Indo y Asia central, con el árabe como lengua de gobierno.",
+fall:"Revueltas bereberes, guerras civiles y la revolución abasí.",
+ph:[[661,718,"Expansión"],[718,740,"Apogeo"],[740,750,"Revueltas y caída"]],
+ev:[[661,33.51,36.29,"Muawiya, primer califa omeya","Tras la guerra civil con Alí funda una dinastía hereditaria con capital en Damasco."],
+[670,35.68,10.1,"Fundación de Kairuán","Uqba ibn Nafi crea la base de la conquista del Magreb."],
+[680,32.62,44.03,"Kerbala","La muerte de Husayn, nieto del Profeta, consolida la división entre suníes y chiíes."],
+[691,31.78,35.24,"Cúpula de la Roca","Abd al-Malik la manda construir en Jerusalén y arabiza la administración."],
+[698,36.85,10.32,"Toma de Cartago","Los omeyas expulsan a los bizantinos del norte de África."],
+[706,33.51,36.31,"Mezquita de los Omeyas","Al-Walid I levanta en Damasco una de las mayores mezquitas del mundo."],
+[711,36.6,-6.0,"Conquista de Hispania","Tariq ibn Ziyad cruza el Estrecho y vence al rey visigodo Rodrigo en Guadalete."],
+[712,39.65,66.96,"Samarcanda y el Sind","Qutayba ibn Muslim toma Samarcanda y Muhammad ibn Qasim conquista el Sind."],
+[717,41.01,28.98,"Fracasa el asedio de Constantinopla","La gran ofensiva por tierra y mar (717–718) termina en desastre."],
+[732,46.58,0.34,"Poitiers","Carlos Martel detiene una incursión omeya en la Galia."],
+[740,35.77,-5.8,"Gran revuelta bereber","Los bereberes del Magreb se alzan contra la discriminación fiscal árabe."],
+[747,37.66,62.19,"Revolución abasí","Abu Muslim alza las banderas negras en Merv, en el Jorasán."],
+[750,36.3,43.4,"Batalla del Zab","Los abasíes vencen a Marwán II y exterminan a casi toda la familia omeya."]]},
+
+{id:"tang",n:"Dinastía Tang",s:"Tang",c:"#ffd166",from:618,to:907,cap:"Chang'an; Luoyang como segunda capital",peak:[5.4,715],
+sum:"Considerada la cumbre de la civilización china clásica: Chang'an fue la mayor ciudad del mundo, florecieron la poesía, el budismo y la imprenta, y su influencia llegó a Asia central, Corea y Japón.",
+fall:"La rebelión de An Lushan, el poder de los gobernadores militares y la rebelión de Huang Chao.",
+ph:[[618,649,"Fundación"],[649,755,"Edad de oro"],[755,763,"Rebelión de An Lushan"],[763,875,"Declive"],[875,907,"Colapso"]],
+ev:[[618,34.27,108.9,"Fundación de los Tang","Li Yuan aprovecha el colapso de los Sui y se proclama emperador Gaozu en Chang'an."],
+[626,34.27,108.9,"Puerta Xuanwu","Li Shimin elimina a sus hermanos y reina como Taizong, modelo de emperador."],
+[630,40.84,111.75,"Derrota de los turcos orientales","Taizong recibe el título de «Kan celestial» de los pueblos de la estepa."],
+[640,42.85,89.53,"Conquista de Gaochang","Los Tang controlan los oasis del Tarim y crean el Protectorado de Anxi."],
+[645,34.27,108.9,"Regresa Xuanzang","El monje vuelve de la India con cientos de textos budistas."],
+[668,39.03,125.75,"Caída de Goguryeo","Aliados con Silla, los Tang conquistan el reino coreano del norte."],
+[690,34.62,112.45,"Wu Zetian","La única emperatriz reinante de la historia china proclama su propia dinastía Zhou (690–705)."],
+[712,34.27,108.9,"Edad de oro de Xuanzong","Esplendor de la corte, la poesía de Li Bai y Du Fu y el comercio de la Ruta de la Seda."],
+[751,42.52,72.24,"Batalla del Talas","Los abasíes frenan la expansión Tang en Asia central."],
+[755,39.9,116.4,"Rebelión de An Lushan","Un general se subleva; la guerra (755–763) causa millones de víctimas."],
+[763,34.27,108.9,"Fin de la rebelión","La dinastía sobrevive, pero el Tíbet ocupa brevemente Chang'an y el poder pasa a los gobernadores militares."],
+[845,34.27,108.9,"Persecución del budismo","El emperador Wuzong cierra miles de monasterios."],
+[868,40.14,94.66,"Sutra del Diamante","En Dunhuang se imprime el libro fechado más antiguo que se conserva."],
+[881,34.27,108.9,"Huang Chao toma Chang'an","La rebelión de Huang Chao (875–884) arrasa el país."],
+[907,34.8,114.3,"Fin de los Tang","Zhu Wen depone al último emperador: comienzan las Cinco Dinastías."]]},
+
+{id:"abasi",n:"Califato abasí",s:"Abasíes",c:"#ff7a6b",from:750,to:1258,cap:"Kufa, Bagdad y Samarra",peak:[11.1,750],
+sum:"Desde Bagdad, los abasíes presidieron la edad de oro islámica: la Casa de la Sabiduría tradujo a los clásicos griegos, persas e indios, y la ciencia, el comercio y las artes florecieron.",
+fall:"Se fragmentó en dinastías autónomas; desde 945 los califas fueron figuras simbólicas hasta el saqueo mongol de Bagdad en 1258.",
+ph:[[750,809,"Edad de oro"],[809,861,"Guerra civil y Samarra"],[861,945,"Fragmentación"],[945,1258,"Califato nominal"]],
+ev:[[750,32.03,44.4,"As-Saffah, primer califa abasí","Proclamado en Kufa; el centro del islam se desplaza hacia Irak y Persia."],
+[751,42.52,72.24,"Batalla del Talas","Victoria sobre los Tang; según la tradición, prisioneros chinos difunden el papel."],
+[756,37.88,-4.78,"Emirato de Córdoba","Abd al-Rahman I, superviviente omeya, se hace con al-Ándalus."],
+[762,33.31,44.36,"Fundación de Bagdad","Al-Mansur construye la «Ciudad Redonda», que llegará a ser la mayor del mundo."],
+[786,33.31,44.36,"Harun al-Rashid","El califa de Las mil y una noches mantiene relaciones con Carlomagno."],
+[800,35.68,10.1,"Autonomía aglabí","Ifriqiya pasa a ser un emirato hereditario casi independiente."],
+[811,33.31,44.36,"Guerra civil","Los hijos de Harun, al-Amín y al-Mamún, se disputan el califato (811–813)."],
+[830,33.31,44.36,"Casa de la Sabiduría","Al-Mamún impulsa las traducciones; allí trabaja al-Juarismi, padre del álgebra."],
+[836,34.2,43.87,"Capital en Samarra","Al-Mutasim se traslada con su guardia turca, cada vez más poderosa."],
+[868,30.03,31.23,"Egipto se separa","Ahmad ibn Tulun funda una dinastía autónoma."],
+[909,35.5,11.06,"Califato fatimí","Una dinastía chií proclama un califato rival en Ifriqiya."],
+[945,33.31,44.36,"Los búyidas en Bagdad","El califa conserva su autoridad religiosa pero pierde el poder político."],
+[1055,33.31,44.36,"Los selyúcidas","Tugril Beg entra en Bagdad y se convierte en el protector del califa."],
+[1258,33.31,44.36,"Saqueo mongol de Bagdad","Hulagu arrasa la ciudad y ejecuta al califa al-Mustasim."]]},
+
+{id:"mongol",n:"Imperio mongol",s:"Mongoles",c:"#4cc9f0",from:1206,to:1368,cap:"Karakórum; Janbalic (Pekín) con Kublai",peak:[24.0,1270],
+sum:"El mayor imperio terrestre contiguo de la historia. Gengis Kan y sus herederos unieron las estepas y conquistaron de Corea a Hungría, abriendo una Pax Mongolica que conectó Asia y Europa.",
+fall:"Disputas sucesorias lo dividieron en cuatro kanatos; la dinastía Yuan cayó ante los Ming en 1368.",
+ph:[[1206,1241,"Conquistas de Gengis y Ogodei"],[1241,1260,"Máxima expansión"],[1260,1294,"Kublai y la división en kanatos"],[1294,1368,"Kanatos independientes"]],
+ev:[[1206,48.8,110.8,"Gengis Kan","Un kurultái junto al río Onón proclama a Temuyín soberano de todos los mongoles."],
+[1209,38.47,106.27,"Sumisión de Xi Xia","El reino tangut se convierte en vasallo tras el asedio de su capital."],
+[1215,39.9,116.4,"Toma de Zhongdu","Los mongoles conquistan la capital de los Jin, la actual Pekín."],
+[1219,39.77,64.42,"Invasión de Corasmia","Tras el asesinato de sus enviados, Gengis arrasa Bujará, Samarcanda y Urgench."],
+[1223,47.5,37.6,"Batalla del Kalka","Una expedición mongola derrota a los príncipes de la Rus' y a los cumanos."],
+[1227,35.6,106.2,"Muere Gengis Kan","Muere durante la campaña final contra los tangut; le sucede Ogodei."],
+[1234,33.0,114.4,"Fin de los Jin","Con ayuda de los Song, Ogodei completa la conquista del norte de China."],
+[1235,47.2,102.8,"Capital en Karakórum","Ogodei amuralla la capital del imperio en el valle del Orjón."],
+[1240,50.45,30.52,"Saqueo de Kiev","Batu destruye la capital de la Rus' de Kiev."],
+[1241,47.98,20.98,"Legnica y Mohi","Victorias en Polonia y Hungría; la muerte de Ogodei detiene el avance hacia Europa occidental."],
+[1258,33.31,44.36,"Saqueo de Bagdad","Hulagu acaba con el califato abasí."],
+[1260,32.55,35.36,"Ain Yalut","Los mamelucos de Egipto derrotan por primera vez a un ejército mongol."],
+[1271,39.9,116.4,"Dinastía Yuan","Kublai Kan adopta un nombre dinástico chino; Janbalic (Pekín) será su capital."],
+[1274,33.6,130.4,"Invasiones de Japón","Fracasan en 1274 y en 1281, esta vez por un tifón: el «kamikaze»."],
+[1279,22.2,113.1,"Cae la dinastía Song","La batalla naval de Yamen entrega toda China a los mongoles."],
+[1294,39.9,116.4,"Muere Kublai","La Horda de Oro, el kanato de Chagatai y el Iljanato actúan ya como estados independientes."],
+[1335,36.43,48.8,"Desintegración del Iljanato","Muere el último iljan con autoridad y Persia se fragmenta."],
+[1368,39.9,116.4,"Expulsión de los Yuan","Zhu Yuanzhang funda la dinastía Ming y los mongoles se retiran a la estepa."]]},
+
+{id:"otomano",n:"Imperio otomano",s:"Otomanos",c:"#ff4d4d",from:1299,to:1922,cap:"Bursa, Edirne y Estambul (desde 1453)",peak:[5.2,1683],
+sum:"De pequeño beylicato en Anatolia a superpotencia que dominó los Balcanes, Oriente Próximo y el norte de África durante seis siglos, con Estambul como capital desde 1453.",
+fall:"Retroceso militar desde 1683, nacionalismos, deudas y la derrota en la Primera Guerra Mundial.",
+ph:[[1299,1453,"Ascenso"],[1453,1566,"Expansión y apogeo"],[1566,1683,"Estabilidad"],[1683,1827,"Retroceso"],[1827,1908,"Reformas y declive"],[1908,1922,"Colapso"]],
+ev:[[1299,40.02,30.18,"Osmán I","El caudillo turco funda un pequeño beylicato en Bitinia, en la frontera bizantina."],
+[1326,40.18,29.06,"Toma de Bursa","Orhán conquista la ciudad y la convierte en su primera capital."],
+[1354,40.41,26.67,"Galípoli","Primera base otomana en Europa."],
+[1369,41.68,26.56,"Capital en Edirne","Murad I traslada la capital a la antigua Adrianópolis (c. 1369)."],
+[1389,42.7,21.1,"Batalla de Kosovo","Murad I muere en la batalla, pero los serbios quedan sometidos."],
+[1402,39.93,32.86,"Desastre de Ankara","Tamerlán derrota y captura a Bayaceto I; sigue una década de guerra civil."],
+[1453,41.02,28.93,"Conquista de Constantinopla","Mehmed II pone fin al Imperio bizantino; Estambul será la nueva capital."],
+[1517,30.04,31.24,"Fin del sultanato mameluco","Selim I se hace con Siria, Egipto y las ciudades santas de La Meca y Medina."],
+[1526,45.99,18.68,"Mohács","Solimán el Magnífico destruye el ejército húngaro."],
+[1529,48.21,16.37,"Primer asedio de Viena","El avance otomano en Europa central se detiene ante sus murallas."],
+[1538,38.95,20.75,"Preveza","Barbarroja asegura el dominio naval del Mediterráneo oriental."],
+[1571,38.25,21.1,"Lepanto","La Liga Santa destruye la flota otomana, que se reconstruye en un año."],
+[1683,48.21,16.37,"Segundo asedio de Viena","La derrota ante Jan Sobieski abre siglos de retroceso."],
+[1699,45.16,19.93,"Paz de Karlowitz","Los otomanos ceden Hungría y Transilvania a los Habsburgo."],
+[1774,44.05,26.9,"Küçük Kaynarca","Tras la derrota ante Rusia, Crimea se declara independiente; Rusia la anexiona en 1783."],
+[1830,37.98,23.73,"Independencia de Grecia","Primera gran pérdida ante un movimiento nacional en los Balcanes."],
+[1839,41.01,28.98,"Tanzimat","Comienzan las reformas para modernizar el Estado y el ejército."],
+[1853,44.6,33.5,"Guerra de Crimea","Con británicos y franceses frena a Rusia (1853–1856)."],
+[1878,52.52,13.4,"Congreso de Berlín","Serbia, Montenegro y Rumanía se independizan; Bulgaria logra la autonomía."],
+[1908,40.64,22.94,"Jóvenes Turcos","Una revolución iniciada en Salónica restaura la Constitución."],
+[1912,41.68,26.56,"Guerras balcánicas","En dos años se pierde casi todo el territorio europeo."],
+[1915,40.2,26.4,"Galípoli y genocidio armenio","El imperio resiste el desembarco aliado; las deportaciones y matanzas de armenios causan cientos de miles de muertos."],
+[1918,39.84,25.27,"Armisticio de Mudros","Derrotado en la Primera Guerra Mundial, el imperio pierde sus provincias árabes."],
+[1920,48.82,2.23,"Tratado de Sèvres","Los aliados imponen el reparto de Anatolia; Mustafa Kemal lo rechaza."],
+[1922,41.01,28.98,"Abolición del sultanato","Mehmed VI parte al exilio; en 1923 nace la República de Turquía."]]},
+
+{id:"inca",n:"Imperio inca",s:"Incas",c:"#c77dff",from:1438,to:1533,cap:"Cusco",peak:[2.0,1527],
+sum:"El Tahuantinsuyo, «las cuatro regiones», fue el mayor imperio de la América precolombina: unos 4.000 km a lo largo de los Andes, unidos por la red de caminos del Qhapaq Ñan, sin escritura alfabética ni moneda.",
+fall:"Epidemias llegadas de Europa, la guerra civil entre Huáscar y Atahualpa y la conquista española.",
+ph:[[1438,1471,"Expansión con Pachacútec"],[1471,1527,"Apogeo"],[1527,1533,"Guerra civil y conquista"]],
+ev:[[1438,-13.53,-71.97,"Pachacútec","Tras vencer a los chancas transforma el señorío de Cusco en el Tahuantinsuyo."],
+[1450,-13.16,-72.55,"Machu Picchu","Se construye la residencia real en las montañas sobre el Urubamba (c. 1450)."],
+[1470,-8.1,-79.07,"Conquista del reino chimú","Topa Inca toma Chan Chan, la gran capital de la costa norte."],
+[1471,-13.53,-71.97,"Topa Inca, emperador","Sus campañas llevan la frontera hasta Quito y el centro de Chile."],
+[1493,-0.22,-78.51,"Huayna Cápac","El imperio alcanza su máxima extensión, del sur de Colombia al río Maule."],
+[1527,-0.22,-78.51,"Muere Huayna Cápac","Una epidemia, probablemente de viruela llegada con los europeos, mata al emperador y a su heredero."],
+[1529,-13.53,-71.97,"Guerra civil","Huáscar, en Cusco, y Atahualpa, en Quito, se disputan el trono."],
+[1532,-7.16,-78.51,"Cajamarca","Francisco Pizarro captura por sorpresa a Atahualpa con 168 hombres."],
+[1533,-13.53,-71.97,"Ejecución de Atahualpa","Los españoles ejecutan al inca y entran en Cusco; la resistencia de Vilcabamba durará hasta 1572."]]},
+
+{id:"espanol",n:"Imperio español",s:"España",c:"#ff9e1b",from:1492,to:1976,cap:"Toledo y Valladolid; Madrid desde 1561",peak:[13.7,1810],
+sum:"Uno de los primeros imperios globales: desde 1492 se extendió por América, el Pacífico, Europa y África, y la plata americana sostuvo el comercio mundial durante tres siglos.",
+fall:"Las independencias americanas (1810–1825) y la derrota de 1898; las últimas colonias africanas se pierden entre 1956 y 1976.",
+ph:[[1492,1556,"Descubrimiento y conquista"],[1556,1648,"Monarquía Hispánica"],[1648,1713,"Declive de los Austrias"],[1713,1808,"Reformas borbónicas y máxima extensión"],[1808,1825,"Independencias americanas"],[1825,1898,"Imperio residual"],[1898,1976,"Colonias africanas"]],
+ev:[[1492,37.18,-3.6,"Toma de Granada","Los Reyes Católicos conquistan el último reino nazarí."],
+[1492,24.05,-74.5,"Colón llega a América","Desembarca en las Bahamas el 12 de octubre y funda La Navidad en La Española."],
+[1494,41.52,-5.0,"Tratado de Tordesillas","Castilla y Portugal se reparten el mundo por descubrir."],
+[1519,36.78,-6.35,"Vuelta al mundo","Parte la expedición de Magallanes, completada por Elcano en 1522."],
+[1521,19.43,-99.13,"Caída de Tenochtitlan","Hernán Cortés y sus aliados indígenas conquistan la capital mexica."],
+[1532,-7.16,-78.51,"Conquista del Perú","Pizarro captura a Atahualpa en Cajamarca."],
+[1545,-19.58,-65.75,"Plata de Potosí","El Cerro Rico se convierte en la mayor mina de plata del mundo."],
+[1556,40.42,-3.70,"Felipe II","Hereda un imperio «donde no se pone el sol»; Madrid será capital en 1561."],
+[1565,14.6,120.98,"Filipinas y el galeón de Manila","Legazpi inicia la colonización; desde 1571 el galeón une Manila y Acapulco."],
+[1571,38.25,21.1,"Lepanto","La Liga Santa, liderada por España, vence a la flota otomana."],
+[1572,-13.53,-71.97,"Fin de Vilcabamba","Ejecución de Túpac Amaru I, el último inca."],
+[1580,38.72,-9.14,"Unión con Portugal","Felipe II hereda Portugal y su imperio (hasta 1640)."],
+[1588,50.0,-2.0,"La Armada Invencible","El intento de invadir Inglaterra termina en desastre."],
+[1648,51.96,7.63,"Paz de Westfalia","España reconoce la independencia de las Provincias Unidas."],
+[1713,52.09,5.12,"Tratado de Utrecht","Con los Borbones, España pierde los Países Bajos y sus posesiones italianas."],
+[1776,-34.6,-58.38,"Virreinato del Río de la Plata","Las reformas borbónicas reorganizan la América española."],
+[1805,36.18,-6.03,"Trafalgar","Nelson destruye la flota franco-española."],
+[1810,21.16,-100.93,"Comienzan las independencias","Grito de Dolores en México y juntas en Caracas y Buenos Aires."],
+[1824,-13.03,-74.13,"Ayacucho","Derrota final de los realistas en Sudamérica."],
+[1898,20.0,-75.8,"El Desastre del 98","Tras la guerra con Estados Unidos pierde Cuba, Puerto Rico y Filipinas."],
+[1912,35.57,-5.37,"Protectorado de Marruecos","España administra el norte de Marruecos desde Tetuán."],
+[1956,35.57,-5.37,"Independencia de Marruecos","Fin del protectorado."],
+[1968,3.75,8.78,"Independencia de Guinea Ecuatorial","La última colonia española en el África subsahariana."],
+[1975,27.15,-13.2,"Salida del Sáhara","Tras la Marcha Verde, España abandona el territorio en febrero de 1976."]]},
+
+{id:"mogol",n:"Imperio mogol",s:"Mogoles",c:"#2dd36f",from:1526,to:1857,cap:"Agra, Fatehpur Sikri, Lahore y Delhi",peak:[4.0,1690],
+sum:"Fundado por Babur, descendiente de Tamerlán y de Gengis Kan, llegó a gobernar casi todo el subcontinente indio. Su arte indo-persa dejó el Taj Mahal y el Fuerte Rojo.",
+fall:"Las guerras tras la muerte de Aurangzeb, el ascenso maratha y la Compañía Británica de las Indias Orientales.",
+ph:[[1526,1556,"Fundación"],[1556,1605,"Akbar el Grande"],[1605,1707,"Apogeo"],[1707,1803,"Declive"],[1803,1857,"Bajo tutela británica"]],
+ev:[[1526,29.39,76.97,"Primera batalla de Panipat","Babur, con artillería y caballería, vence al sultán de Delhi Ibrahim Lodi."],
+[1530,27.18,78.01,"Muere Babur","Le sucede su hijo Humayun."],
+[1540,25.5,83.9,"Exilio de Humayun","Sher Shah Suri le arrebata el imperio y Humayun huye a Persia."],
+[1555,28.66,77.23,"Restauración","Humayun recupera Delhi con ayuda persa, pero muere al año siguiente."],
+[1556,29.39,76.97,"Akbar el Grande","Sube al trono con 13 años; su regente gana la segunda batalla de Panipat."],
+[1571,27.09,77.66,"Fatehpur Sikri","Akbar construye su nueva capital imperial."],
+[1582,27.09,77.66,"Tolerancia religiosa","Akbar promueve el diálogo entre religiones y crea el Din-i Ilahi."],
+[1615,26.45,74.64,"Embajada inglesa","Sir Thomas Roe obtiene permisos comerciales para la Compañía de las Indias Orientales."],
+[1632,27.17,78.04,"Taj Mahal","Sha Jahan inicia el mausoleo para su esposa Mumtaz Mahal."],
+[1648,28.66,77.24,"Shahjahanabad","Se inaugura la nueva Delhi con el Fuerte Rojo."],
+[1658,27.18,78.01,"Aurangzeb","Encarcela a su padre y se impone a sus hermanos."],
+[1687,17.38,78.4,"Conquista de Golconda","El imperio alcanza su máxima extensión en el Decán."],
+[1707,19.09,74.74,"Muere Aurangzeb","Las guerras contra los marathas han agotado al imperio, que se fragmenta."],
+[1739,28.66,77.23,"Nader Shah saquea Delhi","El persa se lleva el Trono del Pavo Real y el diamante Koh-i-Noor."],
+[1757,23.8,88.25,"Plassey","La Compañía Británica de las Indias Orientales domina Bengala."],
+[1765,25.57,83.98,"El diwani de Bengala","Tras Buxar (1764), el emperador cede a la Compañía la recaudación de Bengala."],
+[1803,28.66,77.23,"Los británicos toman Delhi","El emperador queda como pensionista de la Compañía."],
+[1857,28.66,77.23,"Fin del imperio","Tras la rebelión de los cipayos, Bahadur Shah II es exiliado a Birmania."]]},
+
+{id:"ruso",n:"Zarato e Imperio ruso",s:"Rusia",c:"#9bb1ff",from:1547,to:1917,cap:"Moscú; San Petersburgo desde 1712",peak:[22.8,1895],
+sum:"Desde el principado de Moscú, los zares se expandieron por Siberia hasta el Pacífico y Alaska y formaron el tercer mayor imperio de la historia y la mayor potencia terrestre de Eurasia.",
+fall:"Las derrotas en la Primera Guerra Mundial y las revoluciones de 1917.",
+ph:[[1547,1613,"Zarato y Tiempo de Desórdenes"],[1613,1721,"Los Románov y Siberia"],[1721,1825,"Gran potencia europea"],[1825,1905,"Expansión asiática"],[1905,1917,"Crisis y revolución"]],
+ev:[[1547,55.75,37.62,"Iván IV, primer zar","Iván el Terrible es coronado zar de toda Rusia."],
+[1552,55.79,49.12,"Conquista de Kazán","Rusia controla el Volga medio; en Moscú se construye la catedral de San Basilio."],
+[1556,46.35,48.04,"Conquista de Astracán","Todo el Volga, hasta el Caspio, queda en manos rusas."],
+[1582,58.2,68.25,"Yermak en Siberia","Los cosacos derrotan al kanato de Sibir: comienza la conquista de Siberia."],
+[1598,55.75,37.62,"Tiempo de Desórdenes","Hambruna, usurpadores y ocupación polaca de Moscú (1610–1612)."],
+[1613,55.75,37.62,"Los Románov","Miguel I inaugura la dinastía que reinará hasta 1917."],
+[1639,59.36,143.2,"Llegada al Pacífico","Los exploradores cosacos alcanzan el mar de Ojotsk."],
+[1654,50.07,31.46,"Pereyáslav","La Hetmanía cosaca de Ucrania se pone bajo la protección del zar."],
+[1689,51.98,116.58,"Tratado de Nérchinsk","Primer tratado con la China Qing; fija la frontera en el Amur."],
+[1703,59.94,30.31,"San Petersburgo","Pedro I funda su nueva capital a orillas del Báltico."],
+[1709,49.59,34.55,"Poltava","Pedro el Grande derrota a Carlos XII de Suecia."],
+[1721,59.94,30.31,"Nace el Imperio ruso","Tras la paz de Nystad, Pedro I adopta el título de emperador."],
+[1741,59.9,-144.4,"Bering en Alaska","La expedición de Vitus Bering llega a América del Norte."],
+[1783,44.95,34.1,"Anexión de Crimea","Catalina la Grande incorpora la península y crea la flota del mar Negro."],
+[1795,52.23,21.01,"Repartos de Polonia","Con el tercer reparto, Polonia desaparece del mapa."],
+[1812,55.75,37.62,"Invasión napoleónica","Moscú arde y la Grande Armée se desintegra en la retirada."],
+[1853,44.6,33.5,"Guerra de Crimea","Derrota ante otomanos, británicos y franceses (1853–1856)."],
+[1861,59.94,30.31,"Fin de la servidumbre","Alejandro II emancipa a más de 20 millones de siervos."],
+[1867,57.05,-135.33,"Venta de Alaska","Rusia vende Alaska a Estados Unidos por 7,2 millones de dólares."],
+[1891,43.12,131.9,"Transiberiano","Comienza el ferrocarril que unirá Moscú con Vladivostok."],
+[1905,34.5,129.5,"Tsushima y revolución","La derrota ante Japón desencadena la revolución de 1905."],
+[1914,53.5,20.1,"Primera Guerra Mundial","Tannenberg y otras derrotas desgastan al ejército y al Estado."],
+[1917,59.94,30.31,"Revoluciones de 1917","Nicolás II abdica en marzo; en noviembre los bolcheviques toman el poder."]]},
+
+{id:"qing",n:"Dinastía Qing",s:"Qing",c:"#ffe14d",from:1636,to:1912,cap:"Mukden (Shenyang); Pekín desde 1644",peak:[14.7,1790],
+sum:"Última dinastía imperial china, de origen manchú. Con Kangxi y Qianlong duplicó el territorio heredado de los Ming e incorporó Mongolia, Tíbet, Xinjiang y Taiwán.",
+fall:"Las guerras del Opio, rebeliones internas como la Taiping y la revolución de 1911.",
+ph:[[1636,1683,"Conquista de China"],[1683,1796,"Era de prosperidad"],[1796,1839,"Estancamiento"],[1839,1895,"Siglo de humillación"],[1895,1912,"Colapso"]],
+ev:[[1636,41.8,123.43,"Proclamación de los Qing","Hong Taiji renombra su estado manchú como Gran Qing en Mukden."],
+[1644,39.9,116.4,"Entrada en Pekín","Tras el suicidio del último emperador Ming, los manchúes ocupan la capital."],
+[1662,39.9,116.4,"Emperador Kangxi","Su reinado de 61 años consolida la dinastía."],
+[1681,25.04,102.7,"Fin de los Tres Feudatarios","Kangxi aplasta la rebelión de los generales del sur."],
+[1683,23.0,120.2,"Conquista de Taiwán","Los Qing derrotan al reino de Tungning."],
+[1689,51.98,116.58,"Tratado de Nérchinsk","Primer tratado con Rusia; fija la frontera del Amur."],
+[1720,29.65,91.1,"Protectorado sobre el Tíbet","Las tropas Qing expulsan a los zúngaros de Lhasa."],
+[1759,43.8,87.6,"Conquista de Xinjiang","Qianlong completa la destrucción del kanato zúngaro."],
+[1793,40.97,117.94,"Embajada Macartney","Qianlong rechaza las propuestas comerciales británicas."],
+[1839,22.8,113.67,"Guerra del Opio","Lin Zexu destruye el opio británico en Humen y estalla la guerra."],
+[1842,32.06,118.79,"Tratado de Nankín","China abre cinco puertos y cede Hong Kong: el primer «tratado desigual»."],
+[1850,32.06,118.79,"Rebelión Taiping","Una de las guerras más mortíferas de la historia (1850–1864)."],
+[1860,40.0,116.3,"Saqueo del Palacio de Verano","Franceses y británicos arrasan el Yuanmingyuan; Rusia obtiene el Amur."],
+[1895,33.96,130.94,"Derrota ante Japón","Por el tratado de Shimonoseki pierde Taiwán y la influencia sobre Corea."],
+[1900,39.9,116.4,"Rebelión de los bóxers","Ocho potencias extranjeras ocupan Pekín."],
+[1908,39.92,116.39,"Puyi","Con dos años sube al trono el último emperador."],
+[1911,30.55,114.3,"Levantamiento de Wuchang","La revuelta se extiende por las provincias."],
+[1912,39.92,116.39,"Abdicación","Puyi renuncia al trono: nace la República de China."]]},
+
+{id:"britanico",n:"Imperio británico",s:"Británico",c:"#ff6fa8",from:1600,to:1997,cap:"Londres",peak:[35.5,1920],
+sum:"El mayor imperio de la historia: hacia 1920 gobernaba casi una cuarta parte de las tierras emergidas y de la población mundial, sostenido por la Royal Navy, el comercio y la industria.",
+fall:"El desgaste de las dos guerras mundiales y la descolonización (1947–1997).",
+ph:[[1600,1763,"Primer imperio atlántico"],[1763,1815,"Pérdida de EE. UU. y giro a Asia"],[1815,1914,"Siglo imperial"],[1914,1945,"Apogeo y desgaste"],[1945,1997,"Descolonización"]],
+ev:[[1600,51.51,-0.08,"Compañía de las Indias Orientales","Isabel I le concede el monopolio del comercio con Asia."],
+[1607,37.21,-76.78,"Jamestown","Primera colonia inglesa permanente en América."],
+[1620,41.96,-70.67,"El Mayflower","Los peregrinos fundan Plymouth, en Nueva Inglaterra."],
+[1655,18.0,-76.8,"Jamaica","Inglaterra arrebata la isla a España."],
+[1707,55.95,-3.19,"Gran Bretaña","Las Actas de Unión fusionan Inglaterra y Escocia."],
+[1757,23.8,88.25,"Plassey","Robert Clive asegura Bengala para la Compañía."],
+[1759,46.81,-71.21,"Toma de Quebec","Por el tratado de París (1763), Francia cede Canadá."],
+[1776,39.95,-75.15,"Independencia de EE. UU.","Las Trece Colonias se declaran independientes; Gran Bretaña lo reconoce en 1783."],
+[1788,-33.86,151.21,"Colonia en Sídney","La Primera Flota llega a Australia con presos y colonos."],
+[1805,36.18,-6.03,"Trafalgar","La victoria de Nelson asegura un siglo de supremacía naval."],
+[1815,50.68,4.41,"Waterloo y Viena","Derrota final de Napoleón; Gran Bretaña retiene el Cabo, Ceilán y Malta."],
+[1833,51.5,-0.13,"Abolición de la esclavitud","El Parlamento la prohíbe en casi todo el imperio."],
+[1842,22.3,114.17,"Hong Kong","China cede la isla tras la primera guerra del Opio."],
+[1858,28.61,77.21,"El Raj británico","Tras la rebelión de 1857, la Corona gobierna directamente la India."],
+[1867,45.42,-75.7,"Confederación de Canadá","Primer dominio autónomo del imperio."],
+[1882,30.04,31.24,"Ocupación de Egipto","Control del canal de Suez, la ruta hacia la India."],
+[1884,52.52,13.4,"Conferencia de Berlín","Las potencias europeas se reparten África."],
+[1899,-26.2,28.05,"Guerra de los bóeres","Conquista de las repúblicas bóeres (1899–1902)."],
+[1920,48.8,2.12,"Máxima extensión","Con los mandatos de la Sociedad de Naciones gobierna casi un cuarto del planeta."],
+[1922,53.35,-6.26,"Estado Libre Irlandés","El sur de Irlanda logra la autonomía tras la guerra de independencia."],
+[1931,51.5,-0.13,"Estatuto de Westminster","Canadá, Australia, Nueva Zelanda y Sudáfrica pasan a ser estados soberanos."],
+[1947,28.61,77.21,"Independencia de la India","Partición entre la India y Pakistán."],
+[1949,51.5,-0.13,"La Commonwealth","La Declaración de Londres crea la Commonwealth moderna; el mapa deja de contar los antiguos dominios."],
+[1956,30.6,32.3,"Crisis de Suez","La retirada forzada evidencia el fin del poder imperial."],
+[1957,5.56,-0.2,"Independencia de Ghana","Primera colonia del África subsahariana en independizarse."],
+[1960,-33.92,18.42,"«Vientos de cambio»","Harold Macmillan anuncia en Ciudad del Cabo la descolonización de África."],
+[1982,-51.7,-59.0,"Guerra de las Malvinas","Gran Bretaña recupera las islas tras la invasión argentina."],
+[1997,22.3,114.17,"Devolución de Hong Kong","Para muchos, el final simbólico del Imperio británico."]]}
+];
+EMP.sort((a,b)=>a.from-b.from);
+const BY = Object.fromEntries(EMP.map(e=>[e.id,e]));
+const MOMENTS = [[-500,"persa","500 a. C. · Persia"],[-323,"alejandro","323 a. C. · Alejandro"],[117,"roma","117 · Roma y Han"],[750,"abasi","750 · Califatos y Tang"],[1279,"mongol","1279 · Mongoles"],[1683,"otomano","1683 · Seis imperios"],[1920,"britanico","1920 · Británico"]];
+const SPEEDS = [2,10,25,50,100];
+const T0 = -560, T1 = 2000, AMAX = 36000;
+const IC = {b10:'<path d="M11 6 3 12l8 6zM21 6l-8 6 8 6z"/>',b1:'<path d="M6 6h2v12H6zM20 6 9.5 12 20 18z"/>',play:'<path d="M8 5v14l11-7z"/>',pause:'<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>',f1:'<path d="M16 6h2v12h-2zM4 6l10.5 6L4 18z"/>',f10:'<path d="M13 6l8 6-8 6zM3 6l8 6-8 6z"/>'};
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ---------------------------------------------------------------- helpers
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf1 = new Intl.NumberFormat('es-ES',{minimumFractionDigits:1,maximumFractionDigits:1});
+const nf0 = new Intl.NumberFormat('es-ES');
+function yr(y){let r=Math.round(y); if(r===0) r = y<0?-1:1; return r<0 ? `${-r} a. C.` : r<1000 ? `${r} d. C.` : `${r}`;}
+function km(a){return a>=1000 ? nf1.format(a/1000)+' M km²' : nf0.format(Math.round(a)*1000)+' km²';}
+function span(e){const n=e.to-e.from-(e.from<0&&e.to>0?1:0); return nf0.format(n)+' años';}
+function phaseOf(e,t){for(const p of e.ph) if(t>=p[0]&&t<=p[1]) return p[2]; return '';}
+function alive(e,t){return t>=e.from && t<=e.to;}
+function seg(e,t){ // keyframe interval at t
+  const k=e.kf; let i=0; while(i<k.length-1 && k[i+1].y<=t) i++;
+  if(i>=k.length-1) return {i, j:-1, f:0};
+  const f=(t-k[i].y)/(k[i+1].y-k[i].y); return {i, j:i+1, f:Math.max(0,Math.min(1,f))};
+}
+function areaAt(e,t){const s=seg(e,t),k=e.kf; return s.j<0? k[s.i].a : k[s.i].a+(k[s.j].a-k[s.i].a)*s.f;}
+
+// ---------------------------------------------------------------- state
+let t = 117, playing = false, speed = 10, sel = 'roma', mode = 'all', stopAt = null, pauseOnEv = false, lastInt = null, ready = false;
+try{ const h=location.hash.slice(1); if(BY[h]){ sel=h; t=Math.round((BY[h].from+BY[h].to)/2); } }catch(_){}
+
+// ---------------------------------------------------------------- static UI
+for(const k of ['b10','b1','play','f1','f10']) $('#'+k).innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
+$('#spd').insertAdjacentHTML('beforeend', SPEEDS.map(s=>`<button data-s="${s}" aria-pressed="${s===speed}">${s}</button>`).join(''));
+$('#moments').insertAdjacentHTML('beforeend', MOMENTS.map((m,i)=>`<button class="chip" data-i="${i}"><i style="background:${BY[m[1]].c}"></i>${esc(m[2])}</button>`).join(''));
+$('#lbls').innerHTML = EMP.map(e=>`<button data-id="${e.id}" title="${esc(e.n)}">${esc(e.s)}</button>`).join('');
+
+// ---------------------------------------------------------------- map
+const mapbox = $('#mapbox'), svg = d3.select('#map');
+const gRoot = svg.append('g');
+const gSphere = gRoot.append('path').attr('class','sphere');
+const gGrat = gRoot.append('path').attr('class','grat');
+const gLand = gRoot.append('path').attr('class','land');
+const gEmp = gRoot.append('g');
+const gLbl = gRoot.append('g');
+const gPin = gRoot.append('g');
+const proj = d3.geoNaturalEarth1(), path = d3.geoPath(proj);
+const fitWorld = d3.geoGraticule().extent([[-180,-57],[180,80]]).outline();
+const fitOld = d3.geoGraticule().extent([[-20,-36],[150,72]]).outline();
+let W = 0, H = 0, K = 1, minK = 1, landGeo = null;
+const zoom = d3.zoom().scaleExtent([1,14]).on('zoom', ev => { gRoot.attr('transform', ev.transform); K = ev.transform.k; scaleDeps(); hidePop(); });
+let mapActive = false;
+zoom.filter(ev => ev.type==='wheel' ? (ev.ctrlKey || ev.metaKey || mapActive) : (!ev.ctrlKey && !ev.button));
+mapbox.addEventListener('pointerdown', () => { mapActive = true; });
+mapbox.addEventListener('pointerleave', () => { mapActive = false; });
+svg.call(zoom).on('dblclick.zoom', null);
+
+function layout(){
+  W = mapbox.clientWidth; H = mapbox.clientHeight; if(!W||!H) return;
+  const narrow = W/H < 1.5;
+  proj.fitExtent([[10,10],[W-10,H-10]], narrow ? fitOld : fitWorld);
+  minK = narrow ? 0.45 : 1; zoom.scaleExtent([minK,14]);
+  gSphere.attr('d', path({type:'Sphere'}));
+  gGrat.attr('d', path(d3.geoGraticule10()));
+  if(landGeo) gLand.attr('d', path(landGeo));
+  const sb = path.bounds({type:'Sphere'}); zoom.translateExtent([[Math.min(0,sb[0][0])-20,Math.min(0,sb[0][1])-20],[Math.max(W,sb[1][0])+20,Math.max(H,sb[1][1])+20]]);
+  for(const e of EMP){ if(!e.kf) continue;
+    for(const k of e.kf){
+      k.el.setAttribute('d', path(k.f) || '');
+      let best=null, ba=-1;
+      const gm = k.f.geometry, polys = !gm ? [] : gm.type==='Polygon' ? [gm.coordinates] : gm.coordinates;
+      for(const poly of polys){ const g={type:'Polygon',coordinates:poly}, a=path.area(g); if(a>ba){ba=a; best=g;} }
+      k.lp = best ? path.centroid(best) : [0,0];
+      k.b = path.bounds(k.f);
+    }
+  }
+  svg.call(zoom.transform, d3.zoomIdentity);
+  render(true);
+}
+function scaleDeps(){
+  gLbl.selectAll('text').style('font-size', 12/K+'px').style('stroke-width', 3.5/K+'px');
+  gPin.selectAll('circle').attr('r', d => (d.e.id===sel?6:4.5)/K);
+}
+function fitEmpire(e){
+  if(!e.kf) return;
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  for(const k of e.kf){ if(!isFinite(k.b[0][0])) continue; x0=Math.min(x0,k.b[0][0]); y0=Math.min(y0,k.b[0][1]); x1=Math.max(x1,k.b[1][0]); y1=Math.max(y1,k.b[1][1]); }
+  const s = Math.max(minK, Math.min(8, 0.8/Math.max((x1-x0)/W,(y1-y0)/H)));
+  const tr = d3.zoomIdentity.translate(W/2 - s*(x0+x1)/2, H/2 - s*(y0+y1)/2).scale(s);
+  svg.transition().duration(reduce?0:800).call(zoom.transform, tr);
+}
+function flyTo(lat,lon){
+  const p = proj([lon,lat]); if(!p) return; const s = Math.max(K, 2.5);
+  svg.transition().duration(reduce?0:700).call(zoom.transform, d3.zoomIdentity.translate(W/2 - s*p[0], H/2 - s*p[1]).scale(s));
+}
+function resetZoom(){ svg.transition().duration(reduce?0:600).call(zoom.transform, d3.zoomIdentity); }
+$('#zin').onclick = () => svg.transition().duration(reduce?0:300).call(zoom.scaleBy, 1.6);
+$('#zout').onclick = () => svg.transition().duration(reduce?0:300).call(zoom.scaleBy, 1/1.6);
+$('#zreset').onclick = resetZoom;
+
+// ---------------------------------------------------------------- render per frame
+const tip = $('#tip'), pop = $('#pop');
+function showsOnMap(e){ return mode==='all' || e.id===sel; }
+function render(force){
+  if(!ready) return;
+  const labels = [];
+  for(const e of EMP){
+    const on = alive(e,t) && showsOnMap(e);
+    if(!on){ if(e.vis){ e.g.style.display='none'; e.vis=false; } continue; }
+    if(!e.vis){ e.g.style.display=''; e.vis=true; }
+    const s = seg(e,t), want = new Map([[s.i, s.j<0?1:1-s.f]]); if(s.j>=0) want.set(s.j, s.f);
+    for(const idx of e.shown) if(!want.has(idx)){ const el=e.kf[idx].el; el.style.opacity=0; el.classList.remove('on'); }
+    const dom = s.j>=0 && s.f>=.5 ? s.j : s.i;
+    for(const [idx,o] of want){ const el=e.kf[idx].el; el.style.opacity=o; el.classList.toggle('on', e.id===sel && idx===dom); }
+    e.shown = [...want.keys()];
+    e.g.classList.toggle('sel', e.id===sel);
+    labels.push({e, p:e.kf[dom].lp});
+  }
+  gLbl.selectAll('text').data(labels, d=>d.e.id).join('text').attr('class','lbl')
+    .attr('x', d=>d.p[0]).attr('y', d=>d.p[1]).text(d=>d.e.s).style('font-size', 12/K+'px').style('stroke-width', 3.5/K+'px');
+  // pins
+  const win = playing ? Math.max(15, speed*3) : 30, pins = [];
+  for(const e of EMP){ if(!alive(e,t) || !showsOnMap(e)) continue;
+    e.ev.forEach((v,i)=>{ const age=t-v[0]; if(age>=-0.5 && age<=win) pins.push({e,i,v,o:Math.max(.3,1-age/win)}); });
+  }
+  gPin.selectAll('circle').data(pins, d=>d.e.id+d.i).join(en => en.append('circle').on('click',(ev,d)=>{ev.stopPropagation(); openPop(d.e,d.i);}))
+    .attr('cx', d=>(proj([d.v[2],d.v[1]])||[0,0])[0]).attr('cy', d=>(proj([d.v[2],d.v[1]])||[0,0])[1])
+    .attr('r', d=>(d.e.id===sel?6:4.5)/K).attr('fill', d=>d.e.c).attr('opacity', d=>d.o);
+  // lanes playhead + range
+  if(laneX){ const x=laneX(t); phLine.setAttribute('x1',x); phLine.setAttribute('x2',x); }
+  const rng=$('#rng'); if(+rng.value!==Math.round(t)) rng.value=Math.round(t);
+  const ti = Math.round(t);
+  if(force || ti!==lastInt){ lastInt=ti; slowUpdate(); }
+}
+
+// ---------------------------------------------------------------- slower UI (once per year)
+function slowUpdate(){
+  $('#bigY').textContent = yr(t);
+  const al = EMP.filter(e=>alive(e,t));
+  $('#bigSub').textContent = al.length ? (al.length===1?'1 imperio':al.length+' imperios')+' en el mapa' : 'Ningún imperio de la lista';
+  $('#alive').innerHTML = `<span>En ${esc(yr(t))}:</span>` + (al.length ? al.map(e=>`<button class="chip" data-id="${e.id}" aria-pressed="${e.id===sel}"><i style="background:${e.c}"></i>${esc(e.s)}</button>`).join('') : '<span>ninguno</span>');
+  updatePanelLive();
+}
+
+// ---------------------------------------------------------------- panel
+let sparkDraw = null, sro = null;
+function renderPanel(){
+  const e = BY[sel];
+  document.documentElement.style.setProperty('--sel', e.c);
+  $('#panel').innerHTML = `
+  <div class="ph"><span class="sw" style="background:${e.c}"></span><div><h2>${esc(e.n)}</h2><p class="dates">${esc(yr(e.from))} – ${esc(yr(e.to))} · ${span(e)}</p></div></div>
+  <div class="stats">
+    <div><span class="k">Superficie en el mapa</span><b id="pA">—</b><span id="pT" class="trend"></span></div>
+    <div><span class="k">Máximo estimado</span><b>${nf1.format(e.peak[0])} M km²</b><span>hacia ${esc(yr(e.peak[1]))}</span></div>
+  </div>
+  <p class="phase"><span class="k">En ${'<span id="pY"></span>'}</span><b id="pP"></b></p>
+  <div class="spark" id="spark"><svg aria-label="Evolución de la superficie"></svg></div>
+  <p class="sum">${esc(e.sum)}</p>
+  <p class="fall"><b>Por qué cayó.</b> ${esc(e.fall)}</p>
+  <p class="cap"><b>Capital:</b> ${esc(e.cap)}</p>
+  <div class="acts"><button class="btn pri" id="bTour">Recorrer su historia</button><button class="btn" id="bFit">Encuadrar en el mapa</button></div>
+  <h3>Hitos</h3>
+  <ol class="evs" id="evs">${e.ev.map((v,i)=>`<li data-i="${i}"><button data-i="${i}"><span class="ey">${esc(yr(v[0]))}</span><span class="et">${esc(v[3])}</span><span class="ed">${esc(v[4])}</span></button></li>`).join('')}</ol>`;
+  $('#bTour').onclick = () => tour(e);
+  $('#bFit').onclick = () => fitEmpire(e);
+  $('#evs').onclick = ev => { const b=ev.target.closest('button[data-i]'); if(!b) return; const v=e.ev[+b.dataset.i]; pause(); setT(v[0]); flyTo(v[1],v[2]); openPop(e,+b.dataset.i); };
+  const box = $('#spark'), s = box.querySelector('svg');
+  sparkDraw = () => {
+    if(!e.kf) return; const w=box.clientWidth, h=box.clientHeight; if(!w) return;
+    const x=d3.scaleLinear([e.from,e.to],[2,w-2]), mx=Math.max(...e.kf.map(k=>k.a)), y=d3.scaleLinear([0,mx],[h-16,20]);
+    const ar=d3.area().x(k=>x(k.y)).y0(h-16).y1(k=>y(k.a));
+    s.innerHTML = `<path d="${ar(e.kf)}" fill="${e.c}" fill-opacity=".35" stroke="${e.c}" stroke-width="1.5"/><line x1="2" x2="${w-2}" y1="${h-16}" y2="${h-16}" stroke="currentColor" stroke-opacity=".25"/><text x="2" y="${h-2}">${esc(yr(e.from))}</text><text x="${w-2}" y="${h-2}" text-anchor="end">${esc(yr(e.to))}</text><line id="spk" y1="2" y2="${h-16}" stroke="currentColor" stroke-width="1.5"/><text x="2" y="12">Superficie en el mapa · máx. ${km(mx)}</text>`;
+    updatePanelLive();
+  };
+  if(sro) sro.disconnect(); sro = new ResizeObserver(() => sparkDraw && sparkDraw()); sro.observe(box);
+  updatePanelLive();
+  // lanes highlight + chips
+  for(const b of document.querySelectorAll('#lbls button')) b.classList.toggle('on', b.dataset.id===sel);
+  if(laneRows) laneRows.forEach((r,i)=>r.classList.toggle('on', EMP[i].id===sel));
+}
+function updatePanelLive(){
+  const e = BY[sel]; if(!e || !$('#pA')) return;
+  const on = alive(e,t);
+  $('#pY').textContent = yr(t);
+  $('#pP').textContent = on ? phaseOf(e,t) : (t<e.from ? `Todavía no existe (empieza en ${yr(e.from)})` : `Ya desaparecido (desde ${yr(e.to)})`);
+  const pT = $('#pT');
+  if(on && e.kf){
+    $('#pA').textContent = km(areaAt(e,t));
+    const s=seg(e,t); let cls='', txt='Estable';
+    if(s.j>=0){ const d=(e.kf[s.j].a-e.kf[s.i].a)/Math.max(1,e.kf[s.i].a); if(d>0.03){cls='up';txt='▲ En expansión';} else if(d<-0.03){cls='down';txt='▼ En retroceso';} }
+    else txt = 'Último mapa';
+    pT.className='trend '+cls; pT.textContent=txt;
+  } else { $('#pA').textContent='—'; pT.className='trend'; pT.textContent=''; }
+  const spk = document.getElementById('spk');
+  if(spk){ const w=$('#spark').clientWidth, x=d3.scaleLinear([e.from,e.to],[2,w-2]); const xv=x(Math.max(e.from,Math.min(e.to,t))); spk.setAttribute('x1',xv); spk.setAttribute('x2',xv); spk.style.display = on?'':'none'; }
+  // events past / current / future
+  let cur=-1; e.ev.forEach((v,i)=>{ if(v[0]<=t+0.001) cur=i; });
+  const lis = document.querySelectorAll('#evs li');
+  lis.forEach((li,i)=>{ li.classList.toggle('fut', i>cur); li.classList.toggle('cur', i===cur); });
+  if(playing && cur>=0 && lis[cur]){ const pnl=$('#panel'); if(pnl.scrollHeight>pnl.clientHeight+4){ const li=lis[cur]; const top=li.offsetTop-pnl.offsetTop; if(top<pnl.scrollTop || top>pnl.scrollTop+pnl.clientHeight-80) pnl.scrollTop = top - pnl.clientHeight/2; } }
+}
+
+// ---------------------------------------------------------------- lanes
+let laneX = null, laneRows = null, phLine = null;
+const lanes = d3.select('#lanes'), axis = d3.select('#axis'), trk = $('#trk');
+function drawLanes(){
+  const w = trk.clientWidth; if(!w) return;
+  const lh = innerWidth<600 ? 16 : 20; document.documentElement.style.setProperty('--lh', lh+'px');
+  const h = EMP.length*lh; lanes.attr('height', h).style('height', h+'px');
+  laneX = d3.scaleLinear([T0,T1],[0,w]);
+  const ticks = w<420 ? [-500,500,1500] : [-500,0,500,1000,1500,2000];
+  axis.html(ticks.map(v=>{const x=laneX(v); const a = x<20?'start':x>w-20?'end':'middle'; return `<text x="${x}" y="15" text-anchor="${a}">${v===0?'1 d. C.':esc(yr(v))}</text>`;}).join(''));
+  let g = '';
+  for(let v=-500; v<=2000; v+=100) g += `<line class="grid${v%500===0?' big':''}" x1="${laneX(v)}" x2="${laneX(v)}" y1="0" y2="${h}"/>`;
+  EMP.forEach((e,i)=>{ g += `<rect class="row${e.id===sel?' on':''}" x="0" y="${i*lh}" width="${w}" height="${lh}"/>`; });
+  EMP.forEach((e,i)=>{
+    if(!e.kf) return; const cy=i*lh+lh/2, hh=a=>Math.max(1.5,(lh/2-1)*Math.pow(a/AMAX,.35));
+    const ar = d3.area().x(k=>laneX(k.y)).y0(k=>cy+hh(k.a)).y1(k=>cy-hh(k.a));
+    g += `<path d="${ar(e.kf)}" fill="${e.c}"/>`;
+  });
+  g += `<line class="ph" id="phl" y1="0" y2="${h}"/>`;
+  lanes.html(g);
+  laneRows = [...document.querySelectorAll('#lanes .row')];
+  phLine = document.getElementById('phl');
+  render(false);
+}
+let drag = false, dragRow = -1;
+function laneEvent(ev, first){
+  const r = $('#lanes').getBoundingClientRect(); const lh = r.height/EMP.length;
+  const y = laneX.invert(Math.max(0,Math.min(r.width, ev.clientX - r.left)));
+  if(first){ dragRow = Math.floor((ev.clientY - r.top)/lh); const e=EMP[dragRow]; if(e && e.id!==sel) select(e.id,false); }
+  setT(y);
+}
+$('#lanes').addEventListener('pointerdown', ev => { if(!laneX) return; drag=true; $('#lanes').setPointerCapture(ev.pointerId); laneEvent(ev,true); });
+$('#lanes').addEventListener('pointermove', ev => { if(drag) laneEvent(ev,false); });
+$('#lanes').addEventListener('pointerup', () => { drag=false; });
+$('#lanes').addEventListener('pointercancel', () => { drag=false; });
+
+// ---------------------------------------------------------------- time control
+function setT(v){ t = Math.max(T0, Math.min(T1, v)); render(false); }
+function play(){ if(t>=T1-0.5) t=T0; playing=true; $('#play').innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${IC.pause}</svg>`; $('#play').setAttribute('aria-label','Pausar'); last=performance.now(); }
+function pause(){ playing=false; stopAt=null; $('#play').innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${IC.play}</svg>`; $('#play').setAttribute('aria-label','Reproducir'); render(true); }
+function setSpeed(s){ speed=s; for(const b of document.querySelectorAll('#spd button')) b.setAttribute('aria-pressed', +b.dataset.s===s); }
+let last = performance.now();
+function tick(now){
+  const dt = Math.min(0.1,(now-last)/1000); last = now;
+  if(playing && ready){
+    let nt = t + dt*speed; const prev = t;
+    const crossed = [];
+    for(const e of EMP){ if(!showsOnMap(e)) continue; e.ev.forEach((v,i)=>{ if(v[0]>prev && v[0]<=nt) crossed.push({e,i,v}); }); }
+    crossed.sort((a,b)=>a.v[0]-b.v[0]);
+    let stopHere = null;
+    for(const c of crossed){ if(stopHere!==null && c.v[0]>stopHere) break; toast(c.e,c.v); if(pauseOnEv && c.e.id===sel && stopHere===null) stopHere=c.v[0]; }
+    if(stopHere!==null){ nt=stopHere; }
+    if(stopAt!==null && nt>=stopAt){ nt=stopAt; stopHere=stopAt; }
+    if(nt>=T1){ nt=T1; stopHere=T1; }
+    t = nt; render(false);
+    if(stopHere!==null) pause();
+  }
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+function toast(e,v){
+  const box=$('#toasts'), max = innerWidth<600 ? 1 : 2;
+  for(const o of box.querySelectorAll('.toast span')) o.remove();
+  const d=document.createElement('div'); d.className='toast';
+  d.innerHTML = `<small><i style="background:${e.c}"></i>${esc(yr(v[0]))} · ${esc(e.s)}</small><b>${esc(v[3])}</b>${innerWidth<600?'':'<span>'+esc(v[4])+'</span>'}`;
+  box.appendChild(d); while(box.children.length>max) box.firstChild.remove();
+  setTimeout(()=>d.remove(), 6500);
+}
+function tour(e){
+  select(e.id,false); fitEmpire(e); t = e.from;
+  const target = (e.to-e.from)/40; let best=SPEEDS[0]; for(const s of SPEEDS) if(Math.abs(s-target)<Math.abs(best-target)) best=s;
+  setSpeed(best); render(true); play(); stopAt = e.to;
+}
+
+// ---------------------------------------------------------------- popups
+function openPop(e,i){
+  const v=e.ev[i], p=proj([v[2],v[1]]); if(!p) return;
+  const tr=d3.zoomTransform(svg.node()); const x=tr.applyX(p[0]), y=tr.applyY(p[1]);
+  pop.innerHTML = `<button aria-label="Cerrar">×</button><small><i style="background:${e.c}"></i>${esc(yr(v[0]))} · ${esc(e.n)}</small><b>${esc(v[3])}</b>${esc(v[4])}`;
+  pop.hidden=false;
+  const pw=pop.offsetWidth, ph=pop.offsetHeight;
+  pop.style.left = Math.max(8, Math.min(W-pw-8, x-pw/2))+'px';
+  pop.style.top = (y-ph-14 > 8 ? y-ph-14 : Math.min(H-ph-8, y+14))+'px';
+  pop.querySelector('button').onclick = hidePop;
+}
+function hidePop(){ pop.hidden = true; }
+svg.on('click', hidePop);
+
+// ---------------------------------------------------------------- selection
+function select(id, fly){
+  if(!BY[id]) return; sel = id; hidePop();
+  try{ history.replaceState(null,'','#'+id); }catch(_){}
+  renderPanel(); render(true); if(fly) fitEmpire(BY[id]);
+}
+document.addEventListener('click', ev => {
+  const c = ev.target.closest('#alive .chip'); if(c){ select(c.dataset.id,false); return; }
+  const l = ev.target.closest('#lbls button'); if(l){ const e=BY[l.dataset.id]; select(e.id,true); if(!alive(e,t)) setT(Math.max(e.from, Math.min(e.to, e.peak[1]))); return; }
+  const m = ev.target.closest('#moments .chip'); if(m){ const mm=MOMENTS[+m.dataset.i]; pause(); select(mm[1],false); setT(mm[0]); resetZoom(); return; }
+  const sp = ev.target.closest('#spd button'); if(sp){ setSpeed(+sp.dataset.s); return; }
+  const md = ev.target.closest('#mode button'); if(md){ mode = md.dataset.m; for(const b of document.querySelectorAll('#mode button')) b.setAttribute('aria-pressed', b===md); render(true); return; }
+});
+$('#play').onclick = () => playing ? pause() : play();
+$('#b10').onclick = () => setT(Math.round(t)-10);
+$('#b1').onclick = () => setT(Math.round(t)-1);
+$('#f1').onclick = () => setT(Math.round(t)+1);
+$('#f10').onclick = () => setT(Math.round(t)+10);
+$('#rng').addEventListener('input', ev => setT(+ev.target.value));
+$('#pev').addEventListener('change', ev => { pauseOnEv = ev.target.checked; });
+$('#goto').addEventListener('submit', ev => { ev.preventDefault(); const v=parseInt($('#gy').value,10); if(!isNaN(v)){ pause(); setT(v); } });
+document.addEventListener('keydown', ev => {
+  if(ev.target.closest('input,textarea,select')) return;
+  if(ev.key===' '){ ev.preventDefault(); playing?pause():play(); }
+  else if(ev.key==='ArrowRight'){ ev.preventDefault(); setT(Math.round(t)+(ev.shiftKey?10:1)); }
+  else if(ev.key==='ArrowLeft'){ ev.preventDefault(); setT(Math.round(t)-(ev.shiftKey?10:1)); }
+});
+
+// hover tooltip on empires
+svg.on('pointermove', ev => {
+  if(ev.pointerType==='touch') return;
+  const g = ev.target.closest && ev.target.closest('.emp');
+  if(!g){ tip.hidden=true; return; }
+  const e = BY[g.dataset.id]; const r = mapbox.getBoundingClientRect();
+  tip.textContent = `${e.n} · ${phaseOf(e,t)} · ${km(areaAt(e,t))}`;
+  tip.hidden=false; const x=ev.clientX-r.left, y=ev.clientY-r.top;
+  tip.style.left = Math.min(W-tip.offsetWidth-8, x+14)+'px'; tip.style.top = Math.max(8, y-34)+'px';
+}).on('pointerleave', () => { tip.hidden=true; });
+
+// ---------------------------------------------------------------- load data
+renderPanel(); slowUpdate();
+Promise.all([fetch('imperios.json').then(r=>{ if(!r.ok) throw 0; return r.json(); }), fetch('land.json').then(r=>{ if(!r.ok) throw 0; return r.json(); })])
+.then(([topo, lt]) => {
+  landGeo = topojson.feature(lt, lt.objects.land);
+  const feats = topojson.feature(topo, topo.objects.keyframes).features;
+  for(const e of EMP){
+    e.g = document.createElementNS('http://www.w3.org/2000/svg','g'); e.g.setAttribute('class','emp'); e.g.dataset.id = e.id;
+    e.g.setAttribute('fill', e.c); e.g.style.display='none'; e.vis=false; e.shown=[];
+    gEmp.node().appendChild(e.g);
+    e.kf = feats.filter(f=>f.properties.e===e.id).sort((a,b)=>a.properties.y-b.properties.y).map(f=>{
+      const el = document.createElementNS('http://www.w3.org/2000/svg','path'); el.style.opacity=0; e.g.appendChild(el);
+      return {y:f.properties.y, a:f.properties.a, f, el};
+    });
+  }
+  gEmp.on('click', ev => { const g=ev.target.closest('.emp'); if(g){ ev.stopPropagation(); select(g.dataset.id,false); } });
+  ready = true; $('#load').remove();
+  layout(); drawLanes(); renderPanel(); render(true);
+  let tmo=null; const mro = new ResizeObserver(() => { clearTimeout(tmo); tmo=setTimeout(layout,120); }); mro.observe(mapbox);
+  const lro = new ResizeObserver(() => drawLanes()); lro.observe(trk);
+})
+.catch(() => { $('#load').textContent = 'No se han podido cargar los mapas. Vuelve a abrir la página.'; });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+# Mayores imperios de la historia
+
+Página interactiva con un mapa del mundo y una línea temporal para explorar 17 grandes imperios, desde el aqueménida (550 a. C.) hasta la devolución de Hong Kong (1997): cómo crecen, cuándo alcanzan su máxima extensión, cómo se derrumban y con qué otros imperios coincidieron.
+
+**Ver la página:** https://kklykov.github.io/imperios/
+
+## Qué se puede hacer
+
+- Reproducir, pausar, avanzar y retroceder el tiempo (±1 / ±10 años) a velocidades de 2 a 100 años por segundo, o saltar a un año concreto.
+- Arrastrar sobre los carriles de la línea temporal: cada imperio es una franja que se ensancha con su superficie.
+- Abrir la ficha de cada imperio: fechas, capital, superficie en el mapa frente al máximo estimado, fase, causas de la caída y sus hitos principales, ubicados en el mapa.
+- «Recorrer su historia» reproduce solo la vida de un imperio, encuadrado en el mapa.
+- Atajos de teclado: barra espaciadora (reproducir/pausar), flechas (±1 año), Mayús + flechas (±10 años).
+
+Imperios incluidos: aqueménida, Alejandro Magno, maurya, Roma (república e imperio), Han, bizantino, omeya, Tang, abasí, mongol, otomano, inca, español, mogol, ruso (zarato e imperio), Qing y británico.
+
+## Archivos
+
+| Archivo | Contenido |
+| --- | --- |
+| `index.html` | La página: estilos, textos de los imperios y sus hitos, y toda la lógica. |
+| `imperios.json` | Fronteras de cada imperio en sus años clave (TopoJSON, objeto `keyframes`, propiedades `e` = imperio, `y` = año, `a` = superficie en miles de km²). |
+| `land.json` | Contorno de los continentes (Natural Earth 1:110m vía `world-atlas`). |
+| `scripts/build.py` | Script que genera las fronteras a partir de las fuentes. |
+
+La página es estática: basta con servir la carpeta (por ejemplo, `python3 -m http.server`) o publicarla en GitHub Pages desde la rama `main`. D3 y topojson-client se cargan desde jsDelivr.
+
+## Fuentes y limitaciones
+
+- Fronteras: [historical-basemaps](https://github.com/aourednik/historical-basemaps) de André Ourednik (GPL-3.0) y [Natural Earth](https://www.naturalearthdata.com/) (dominio público), con reconstrucciones propias para los años en que no hay mapa o el mapa es incoherente (conquistas de Alejandro, primeros años de los mongoles, inicios otomano e inca, descolonización británica, etc.). Entre dos mapas clave, la transición se interpola.
+- La superficie «en el mapa» se mide sobre esos polígonos e incluye territorios reclamados o tributarios, por lo que puede diferir del máximo estimado por los historiadores (Taagepera, Turchin y otros), que se muestra aparte.
+- Las fronteras son aproximadas y las fechas antiguas, orientativas.
+
+### Regenerar las fronteras
+
+```bash
+pip install shapely pyproj
+npm i world-atlas@2 topojson-client@3 mapshaper@0.6
+# convertir countries-50m y land-50m de world-atlas a GeoJSON (countries-50m.geojson, land-50m.geojson) en WORK_DIR
+HB_DIR=ruta/a/historical-basemaps/geojson WORK_DIR=. python3 scripts/build.py
+npx mapshaper keyframes.geojson -simplify dp interval=4000 keep-shapes \
+  -filter-islands min-area=150km2 -o format=topojson quantization=60000 imperios.json
+```
+
+## Licencia
+
+GPL-3.0 (véase `LICENSE`), porque `imperios.json` deriva de los datos de historical-basemaps.
