@@ -10,7 +10,7 @@ Página interactiva con un mapa del mundo y una línea temporal para explorar 17
 
 - Reproducir, pausar, avanzar y retroceder el tiempo (±1 / ±10 años) a velocidades de 2 a 100 años por segundo, o saltar a un año concreto.
 - Arrastrar sobre los carriles de la línea temporal: cada imperio es una franja que se ensancha con su superficie.
-- Abrir la ficha de cada imperio: fechas, capital, superficie en el mapa frente al máximo estimado, fase, causas de la caída y sus hitos principales, ubicados en el mapa.
+- Abrir la ficha de cada imperio: fechas, capital, superficie en el mapa frente al máximo estimado, fase, causas de la caída y sus hitos principales, ubicados en el mapa. Su gráfica de superficie es una línea temporal propia: se puede arrastrar (o usar las flechas del teclado) para avanzar año a año dentro de la vida de ese imperio, y mueve también la línea temporal general.
 - «Recorrer su historia» reproduce solo la vida de un imperio, encuadrado en el mapa.
 - Atajos de teclado: barra espaciadora (reproducir/pausar), flechas (±1 año), Mayús + flechas (±10 años).
 - En español y en inglés: botón ES | EN en la cabecera. Por defecto usa el idioma del navegador y recuerda la elección; también se puede forzar con `?lang=es` o `?lang=en` en la dirección.
