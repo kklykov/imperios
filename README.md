@@ -12,6 +12,7 @@ Página interactiva con un mapa del mundo y una línea temporal para explorar 17
 - Arrastrar sobre los carriles de la línea temporal: cada imperio es una franja que se ensancha con su superficie.
 - Abrir la ficha de cada imperio: fechas, capital, superficie en el mapa frente al máximo estimado, fase, causas de la caída y sus hitos principales, ubicados en el mapa. Su gráfica de superficie es una línea temporal propia: se puede arrastrar (o usar las flechas del teclado) para avanzar año a año dentro de la vida de ese imperio, y mueve también la línea temporal general.
 - «Recorrer su historia» reproduce solo la vida de un imperio, encuadrado en el mapa.
+- En el móvil, el mapa ocupa toda la pantalla y no hay scroll: abajo quedan la tarjeta del imperio elegido y la línea temporal (la tirita superior despliega todos los carriles); la ficha (Resumen / Hitos) y las Opciones se abren como hojas que suben desde abajo y se cierran tocando fuera o deslizándolas hacia abajo.
 - Atajos de teclado: barra espaciadora (reproducir/pausar), flechas (±1 año), Mayús + flechas (±10 años).
 - En español y en inglés: botón ES | EN en la cabecera. Por defecto usa el idioma del navegador y recuerda la elección; también se puede forzar con `?lang=es` o `?lang=en` en la dirección.
 

@@ -104,7 +104,9 @@ h1{font:600 clamp(28px,3.1vw,40px)/1.05 Spectral,Georgia,serif;letter-spacing:-.
 .ed{font-size:14px;color:var(--mute);line-height:1.4}
 .evs .fut{opacity:.55}
 .evs .cur button{background:color-mix(in srgb,var(--sel) 16%,transparent)}
-.deck{grid-area:deck;margin-top:14px}
+.bottom{grid-area:deck}
+.deck{margin-top:14px}
+.m-only{display:none}
 .bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
 .tp{display:flex;gap:6px}
 .tp button{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center}
@@ -159,6 +161,82 @@ header{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start}
 .bar{gap:10px}
 .zoom button{width:40px;height:40px}
 }
+/* ---------- phone: full-screen map, bottom dock, sheets ---------- */
+@media(max-width:700px){
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+.app{display:block;padding:0;max-width:none;height:100%}
+header{position:fixed;left:0;right:0;top:84px;z-index:4;display:block;padding:0}
+header .ttl{display:none}
+.hr{display:block}
+.now{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;padding:0 16px;max-width:none;scrollbar-width:none}
+.now::-webkit-scrollbar{display:none}
+.now>span{display:none}
+.now .chip{flex:none;min-height:36px;background:rgba(255,255,255,.95);color:#13201f;border-color:transparent;box-shadow:0 1px 6px rgba(0,0,0,.25)}
+.now .chip[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--sel),0 1px 6px rgba(0,0,0,.25)}
+.mapbox{position:fixed;inset:0;height:auto;border-radius:0;z-index:0}
+.yr{left:16px;top:14px}
+#mopt{display:grid;place-items:center;position:absolute;top:14px;right:16px;width:44px;height:44px;border-radius:22px;border:0;background:#fff;color:#13201f;box-shadow:0 2px 10px rgba(0,0,0,.3)}
+#mopt svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.zoom{top:132px;right:16px;bottom:auto}
+#zin,#zout{display:none}
+.zoom button{width:44px;height:44px;border-radius:22px}
+.tip{display:none!important}
+.bottom{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:0 10px 10px;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.bottom>*{pointer-events:auto}
+#toasts{position:static;width:auto;max-width:340px;align-self:center;pointer-events:none}
+.toast{box-shadow:0 2px 10px rgba(0,0,0,.3)}
+#mcard{display:flex;align-items:stretch;background:var(--bg);border-radius:16px;box-shadow:0 4px 18px rgba(0,0,0,.28);overflow:hidden}
+#mcOpen{flex:1;display:flex;align-items:center;gap:12px;border:0;background:none;padding:10px 12px;text-align:left;min-height:62px}
+#mcSw{width:8px;height:38px;border-radius:4px;flex:none}
+.mt{display:flex;flex-direction:column;min-width:0}
+#mcName{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mcSub{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mcOpen svg{width:20px;height:20px;margin-left:auto;flex:none;fill:none;stroke:var(--mute);stroke-width:2;stroke-linecap:round}
+#mcHit{flex:none;min-width:74px;border:0;border-left:1px solid var(--line);background:none;padding:0 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;font-weight:600}
+#mcHit b{font-size:18px;line-height:1.1}
+.deck{margin:0;background:var(--bg);border-radius:20px;box-shadow:0 4px 18px rgba(0,0,0,.28);padding:0 10px 10px}
+.handle{display:grid;place-items:center;width:100%;height:28px;border:0;background:none;flex:none;touch-action:none}
+.handle i{width:40px;height:5px;border-radius:3px;background:#c5cecf}
+.bar{flex-wrap:nowrap;gap:8px;margin-bottom:8px}
+#b1,#f1{display:none}
+#spdPill{display:inline-flex;align-items:center;margin-left:auto;height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:14px;font-weight:600;white-space:nowrap}
+.tl{grid-template-columns:minmax(0,1fr);padding:2px 10px 6px}
+.lbls{display:none}
+.dockopen .tl{grid-template-columns:86px minmax(0,1fr);padding-left:0;max-height:min(46dvh,400px);overflow-y:auto;overscroll-behavior:contain}
+.dockopen .lbls{display:block}
+.dockopen #mcard{display:none}
+#scrim{position:fixed;inset:0;z-index:15;border:0;background:rgba(4,12,16,.45);opacity:0;pointer-events:none;transition:opacity .2s;display:block}
+.sheet-open #scrim{opacity:1;pointer-events:auto}
+.panel,#opts{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;flex-direction:column;overflow:hidden;background:var(--bg);border:0;border-radius:20px 20px 0 0;padding:0;margin:0;box-shadow:0 -8px 30px rgba(0,0,0,.3);transform:translateY(105%);visibility:hidden;transition:transform .26s cubic-bezier(.2,.8,.2,1),visibility 0s .26s}
+.panel{height:min(80dvh,660px)}
+#opts{max-height:88dvh}
+.sheet-info .panel,.sheet-opts #opts{transform:none;visibility:visible;transition:transform .26s cubic-bezier(.2,.8,.2,1)}
+.panel .ph,.ohead{padding:0 16px 10px;touch-action:none}
+.panel .ph .x,.ohead .x{display:grid;place-items:center;margin-left:auto;flex:none;width:44px;height:44px;border-radius:22px;border:0;background:var(--card);font-size:24px;line-height:1}
+.tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin:0 16px 6px;padding:4px;border-radius:12px;background:var(--card)}
+.tabs button{height:40px;border:0;border-radius:9px;background:none;font-weight:600;font-size:15px}
+.tabs button[aria-selected=true]{background:var(--bg);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.pbody{flex:1;overflow-y:auto;padding:6px 16px 22px;overscroll-behavior:contain}
+.panel[data-tab=hit] .pres,.panel[data-tab=res] .phit{display:none}
+.phit h3{display:none}
+#opts{display:flex}
+.ohead{display:flex;align-items:flex-start;gap:12px}
+.ohead b{display:block;font:600 24px/1.1 Spectral,Georgia,serif}
+.ohead small{display:block;color:var(--mute);font-size:13px;margin-top:4px}
+.obody{overflow-y:auto;padding:4px 16px 22px;display:flex;flex-direction:column;gap:18px;overscroll-behavior:contain}
+#oLang{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--mute)}
+.obody .seg{flex-wrap:wrap;gap:6px}
+.obody .seg>span{width:100%;font-size:13px;font-weight:600}
+.obody .seg button{flex:1;height:44px}
+.obody .chk{font-size:15px}
+.obody #goto{flex-wrap:wrap;font-size:13px;font-weight:600;color:var(--mute)}
+.obody #goto label{width:100%}
+.obody #goto input{flex:1;height:44px}
+.obody #goto button{height:44px;padding:0 18px}
+.obody .moments{margin:0}
+.obody .moments>span{width:100%;font-size:13px;font-weight:600}
+.obody footer{margin:0;font-size:12px}
+}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -183,6 +261,7 @@ header{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start}
       <button id="zout" aria-label="Alejar">−</button>
       <button id="zreset" aria-label="Ver el mundo entero">◎</button>
     </div>
+    <button id="mopt" class="m-only" aria-label="Opciones"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button>
     <div id="toasts" aria-live="polite"></div>
     <div class="tip" id="tip" hidden></div>
     <div class="pop" id="pop" hidden></div>
@@ -191,7 +270,13 @@ header{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start}
 
   <aside class="panel" id="panel" aria-label="Ficha del imperio seleccionado"></aside>
 
+  <div class="bottom" id="bottom">
+  <div id="mcard" class="m-only">
+    <button id="mcOpen" aria-label="Abrir la ficha del imperio"><span id="mcSw"></span><span class="mt"><b id="mcName"></b><small id="mcSub"></small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
+    <button id="mcHit"><b id="mcCount"></b><span id="mcHitLbl">Hitos</span></button>
+  </div>
   <section class="deck" id="deck" aria-label="Línea temporal">
+    <button class="handle m-only" id="dockH" aria-expanded="false" aria-label="Mostrar todos los imperios"><i></i></button>
     <div class="bar">
       <div class="tp">
         <button id="b10" aria-label="Retroceder 10 años"></button>
@@ -200,6 +285,7 @@ header{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start}
         <button id="f1" aria-label="Avanzar 1 año"></button>
         <button id="f10" aria-label="Avanzar 10 años"></button>
       </div>
+      <button id="spdPill" class="m-only">10 años/s</button>
       <div class="seg" id="spd" role="group" aria-label="Velocidad"><span id="tSpd">Años/s</span></div>
       <div class="seg" id="mode" role="group" aria-label="Qué mostrar en el mapa"><span id="tMode">Mapa</span><button data-m="all" aria-pressed="true">Todos</button><button data-m="one" aria-pressed="false">Solo el elegido</button></div>
       <label class="chk"><input type="checkbox" id="pev"> <span id="tPev">Pausar en cada hito</span></label>
@@ -215,8 +301,15 @@ header{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start}
       </div>
     </div>
   </section>
+  </div>
 
   <footer id="foot">Fronteras aproximadas a partir de <a href="https://github.com/aourednik/historical-basemaps">historical-basemaps</a> (A. Ourednik, GPL-3.0) y Natural Earth, con reconstrucciones propias entre mapas; el paso de un mapa al siguiente se interpola. La superficie «en el mapa» se mide sobre esos polígonos e incluye territorios reclamados o tributarios, por lo que puede diferir del máximo estimado por los historiadores (Taagepera, Turchin y otros). Las fechas antiguas son aproximadas.</footer>
+  <button id="scrim" class="m-only" data-close aria-label="Cerrar" tabindex="-1"></button>
+  <aside id="opts" class="m-only" aria-label="Opciones">
+    <button class="handle" data-close aria-label="Cerrar"><i></i></button>
+    <div class="ohead"><div><b id="oTitle">Mayores imperios de la historia</b><small id="oSub"></small></div><button class="x" data-close aria-label="Cerrar">×</button></div>
+    <div class="obody" id="obody"><div id="oLang"><span id="tLang2">Idioma</span></div></div>
+  </aside>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
@@ -234,6 +327,8 @@ const SPEEDS = [2,10,25,50,100];
 const T0 = -560, T1 = 2000, AMAX = 36000;
 const IC = {b10:'<path d="M11 6 3 12l8 6zM21 6l-8 6 8 6z"/>',b1:'<path d="M6 6h2v12H6zM20 6 9.5 12 20 18z"/>',play:'<path d="M8 5v14l11-7z"/>',pause:'<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>',f1:'<path d="M16 6h2v12h-2zM4 6l10.5 6L4 18z"/>',f10:'<path d="M13 6l8 6-8 6zM3 6l8 6-8 6z"/>'};
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const MQ = matchMedia('(max-width: 700px)'), isMobile = () => MQ.matches;
+let sheet = '', ptab = 'res', bottomH = 250;
 
 // ---------------------------------------------------------------- helpers
 const $ = s => document.querySelector(s);
@@ -284,8 +379,8 @@ svg.call(zoom).on('dblclick.zoom', null);
 
 function layout(){
   W = mapbox.clientWidth; H = mapbox.clientHeight; if(!W||!H) return;
-  const narrow = W/H < 1.5;
-  proj.fitExtent([[10,10],[W-10,H-10]], narrow ? fitOld : fitWorld);
+  const vb = viewBox(), narrow = (vb[2]-vb[0])/(vb[3]-vb[1]) < 1.5;
+  proj.fitExtent([[vb[0]+10,vb[1]+10],[vb[2]-10,vb[3]-10]], narrow ? fitOld : fitWorld);
   minK = narrow ? 0.45 : 1; zoom.scaleExtent([minK,14]);
   gSphere.attr('d', path({type:'Sphere'}));
   gGrat.attr('d', path(d3.geoGraticule10()));
@@ -304,6 +399,11 @@ function layout(){
   svg.call(zoom.transform, d3.zoomIdentity);
   render(true);
 }
+function viewBox(){ // part of the map not covered by the floating UI
+  if(!isMobile()) return [0,0,W,H];
+  const b = $('#bottom'); if(b && !document.body.classList.contains('dockopen') && b.offsetHeight) bottomH = b.offsetHeight;
+  const top = 128; return [0, top, W, Math.max(top+140, H-bottomH-6)];
+}
 function scaleDeps(){
   gLbl.selectAll('text').style('font-size', 12/K+'px').style('stroke-width', 3.5/K+'px');
   gPin.selectAll('circle').attr('r', d => (d.e.id===sel?6:4.5)/K);
@@ -312,13 +412,14 @@ function fitEmpire(e){
   if(!e.kf) return;
   let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
   for(const k of e.kf){ if(!isFinite(k.b[0][0])) continue; x0=Math.min(x0,k.b[0][0]); y0=Math.min(y0,k.b[0][1]); x1=Math.max(x1,k.b[1][0]); y1=Math.max(y1,k.b[1][1]); }
-  const s = Math.max(minK, Math.min(8, 0.8/Math.max((x1-x0)/W,(y1-y0)/H)));
-  const tr = d3.zoomIdentity.translate(W/2 - s*(x0+x1)/2, H/2 - s*(y0+y1)/2).scale(s);
+  const vb = viewBox(), vw = vb[2]-vb[0], vh = vb[3]-vb[1], cx = (vb[0]+vb[2])/2, cy = (vb[1]+vb[3])/2;
+  const s = Math.max(minK, Math.min(8, 0.8/Math.max((x1-x0)/vw,(y1-y0)/vh)));
+  const tr = d3.zoomIdentity.translate(cx - s*(x0+x1)/2, cy - s*(y0+y1)/2).scale(s);
   svg.transition().duration(reduce?0:800).call(zoom.transform, tr);
 }
 function flyTo(lat,lon){
-  const p = proj([lon,lat]); if(!p) return; const s = Math.max(K, 2.5);
-  svg.transition().duration(reduce?0:700).call(zoom.transform, d3.zoomIdentity.translate(W/2 - s*p[0], H/2 - s*p[1]).scale(s));
+  const p = proj([lon,lat]); if(!p) return; const s = Math.max(K, 2.5), vb = viewBox();
+  svg.transition().duration(reduce?0:700).call(zoom.transform, d3.zoomIdentity.translate((vb[0]+vb[2])/2 - s*p[0], (vb[1]+vb[3])/2 - s*p[1]).scale(s));
 }
 function resetZoom(){ svg.transition().duration(reduce?0:600).call(zoom.transform, d3.zoomIdentity); }
 $('#zin').onclick = () => svg.transition().duration(reduce?0:300).call(zoom.scaleBy, 1.6);
@@ -375,7 +476,10 @@ function renderPanel(){
   const e = BY[sel];
   document.documentElement.style.setProperty('--sel', e.c);
   $('#panel').innerHTML = `
-  <div class="ph"><span class="sw" style="background:${e.c}"></span><div><h2>${esc(e.n)}</h2><p class="dates">${esc(yr(e.from))} – ${esc(yr(e.to))} · ${span(e)}</p></div></div>
+  <button class="handle m-only" data-close aria-label="${esc(tr('close'))}"><i></i></button>
+  <div class="ph"><span class="sw" style="background:${e.c}"></span><div><h2>${esc(e.n)}</h2><p class="dates">${esc(yr(e.from))} – ${esc(yr(e.to))} · ${span(e)}</p></div><button class="x m-only" data-close aria-label="${esc(tr('close'))}">×</button></div>
+  <div class="tabs m-only" role="tablist"><button role="tab" data-tab="res">${esc(tr('tabRes'))}</button><button role="tab" data-tab="hit">${esc(tr('evShort'))} (${e.ev.length})</button></div>
+  <div class="pbody"><div class="pres">
   <div class="stats">
     <div><span class="k">${esc(tr('area'))}</span><b id="pA">—</b><span id="pT" class="trend"></span></div>
     <div><span class="k">${esc(tr('peak'))}</span><b>${nf1.format(e.peak[0])} M km²</b><span>${esc(tr('around',{y:yr(e.peak[1])}))}</span></div>
@@ -387,11 +491,13 @@ function renderPanel(){
   <p class="fall"><b>${esc(tr('why'))}</b> ${esc(e.fall)}</p>
   <p class="cap"><b>${esc(tr('cap'))}</b> ${esc(e.cap)}</p>
   <div class="acts"><button class="btn pri" id="bTour">${esc(tr('tour'))}</button><button class="btn" id="bFit">${esc(tr('fit'))}</button></div>
-  <h3>${esc(tr('events'))}</h3>
-  <ol class="evs" id="evs">${e.ev.map((v,i)=>`<li data-i="${i}"><button data-i="${i}"><span class="ey">${esc(yr(v[0]))}</span><span class="et">${esc(v[3])}</span><span class="ed">${esc(v[4])}</span></button></li>`).join('')}</ol>`;
-  $('#bTour').onclick = () => tour(e);
-  $('#bFit').onclick = () => fitEmpire(e);
-  $('#evs').onclick = ev => { const b=ev.target.closest('button[data-i]'); if(!b) return; const v=e.ev[+b.dataset.i]; pause(); setT(v[0]); flyTo(v[1],v[2]); openPop(e,+b.dataset.i); };
+  </div><div class="phit"><h3>${esc(tr('events'))}</h3>
+  <ol class="evs" id="evs">${e.ev.map((v,i)=>`<li data-i="${i}"><button data-i="${i}"><span class="ey">${esc(yr(v[0]))}</span><span class="et">${esc(v[3])}</span><span class="ed">${esc(v[4])}</span></button></li>`).join('')}</ol></div></div>`;
+  setTab(ptab);
+  $('#mcSw').style.background = e.c; $('#mcName').textContent = e.n; $('#mcCount').textContent = e.ev.length;
+  $('#bTour').onclick = () => { closeSheet(); tour(e); };
+  $('#bFit').onclick = () => { closeSheet(); fitEmpire(e); };
+  $('#evs').onclick = ev => { const b=ev.target.closest('button[data-i]'); if(!b) return; const i=+b.dataset.i, v=e.ev[i]; closeSheet(); pause(); setT(v[0]); flyTo(v[1],v[2]); setTimeout(() => openPop(e,i), reduce?0:720); };
   // panel timeline: same time as the main timeline, limited to this empire's span
   const box = $('#spark'), s = box.querySelector('svg');
   SP = null;
@@ -455,6 +561,7 @@ function updatePanelLive(){
     else txt = tr('lastMap');
     pT.className='trend '+cls; pT.textContent=txt;
   } else { $('#pA').textContent='—'; pT.className='trend'; pT.textContent=''; }
+  $('#mcSub').textContent = on ? `${phaseOf(e,t)} · ${km(areaAt(e,t))}` : $('#pP').textContent;
   const spk = document.getElementById('spk'), box = $('#spark');
   if(box){ const tc = Math.round(Math.max(e.from, Math.min(e.to, t))); box.setAttribute('aria-valuenow', tc); box.setAttribute('aria-valuetext', yr(tc)); }
   if(spk && SP && SP.e===e){
@@ -467,7 +574,8 @@ function updatePanelLive(){
   let cur=-1; e.ev.forEach((v,i)=>{ if(v[0]<=t+0.001) cur=i; });
   const lis = document.querySelectorAll('#evs li');
   lis.forEach((li,i)=>{ li.classList.toggle('fut', i>cur); li.classList.toggle('cur', i===cur); });
-  if(playing && cur>=0 && lis[cur]){ const pnl=$('#panel'); if(pnl.scrollHeight>pnl.clientHeight+4){ const li=lis[cur]; const top=li.offsetTop-pnl.offsetTop; if(top<pnl.scrollTop || top>pnl.scrollTop+pnl.clientHeight-80) pnl.scrollTop = top - pnl.clientHeight/2; } }
+  const pnl = isMobile() ? $('.pbody') : $('#panel');
+  if(playing && cur>=0 && lis[cur] && pnl && (!isMobile() || sheet==='info')){ if(pnl.scrollHeight>pnl.clientHeight+4){ const li=lis[cur]; const top=li.offsetTop-pnl.offsetTop; if(top<pnl.scrollTop || top>pnl.scrollTop+pnl.clientHeight-80) pnl.scrollTop = top - pnl.clientHeight/2; } }
 }
 
 // ---------------------------------------------------------------- lanes
@@ -475,7 +583,8 @@ let laneX = null, laneRows = null, phLine = null;
 const lanes = d3.select('#lanes'), axis = d3.select('#axis'), trk = $('#trk');
 function drawLanes(){
   const w = trk.clientWidth; if(!w) return;
-  const lh = innerWidth<600 ? 16 : 20; document.documentElement.style.setProperty('--lh', lh+'px');
+  const compact = isMobile() && !document.body.classList.contains('dockopen');
+  const lh = compact ? 3 : innerWidth<600 ? 16 : 20; if(!compact) document.documentElement.style.setProperty('--lh', lh+'px');
   const h = EMP.length*lh; lanes.attr('height', h).style('height', h+'px');
   laneX = d3.scaleLinear([T0,T1],[0,w]);
   const ticks = w<420 ? [-500,500,1500] : [-500,0,500,1000,1500,2000];
@@ -498,7 +607,7 @@ let drag = false, dragRow = -1;
 function laneEvent(ev, first){
   const r = $('#lanes').getBoundingClientRect(); const lh = r.height/EMP.length;
   const y = laneX.invert(Math.max(0,Math.min(r.width, ev.clientX - r.left)));
-  if(first){ dragRow = Math.floor((ev.clientY - r.top)/lh); const e=EMP[dragRow]; if(e && e.id!==sel) select(e.id,false); }
+  if(first && !(isMobile() && !document.body.classList.contains('dockopen'))){ dragRow = Math.floor((ev.clientY - r.top)/lh); const e=EMP[dragRow]; if(e && e.id!==sel) select(e.id,false); }
   setT(y);
 }
 $('#lanes').addEventListener('pointerdown', ev => { if(!laneX) return; drag=true; $('#lanes').setPointerCapture(ev.pointerId); laneEvent(ev,true); });
@@ -510,7 +619,8 @@ $('#lanes').addEventListener('pointercancel', () => { drag=false; });
 function setT(v){ t = Math.max(T0, Math.min(T1, v)); render(false); }
 function play(){ if(t>=T1-0.5) t=T0; playing=true; $('#play').innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${IC.pause}</svg>`; $('#play').setAttribute('aria-label',tr('pause')); last=performance.now(); }
 function pause(){ playing=false; stopAt=null; $('#play').innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${IC.play}</svg>`; $('#play').setAttribute('aria-label',tr('play')); render(true); }
-function setSpeed(s){ speed=s; for(const b of document.querySelectorAll('#spd button')) b.setAttribute('aria-pressed', +b.dataset.s===s); }
+function setSpeed(s){ speed=s; for(const b of document.querySelectorAll('#spd button')) b.setAttribute('aria-pressed', +b.dataset.s===s); updatePill(); }
+function updatePill(){ $('#spdPill').textContent = `${speed} ${tr('perSec')}`; }
 let last = performance.now();
 function tick(now){
   const dt = Math.min(0.1,(now-last)/1000); last = now;
@@ -531,7 +641,7 @@ function tick(now){
 }
 requestAnimationFrame(tick);
 function toast(e,v){
-  const box=$('#toasts'), max = innerWidth<600 ? 1 : 2;
+  const box=$('#toasts'), max = isMobile() ? 1 : 2;
   for(const o of box.querySelectorAll('.toast span')) o.remove();
   const d=document.createElement('div'); d.className='toast';
   d.innerHTML = `<small><i style="background:${e.c}"></i>${esc(yr(v[0]))} · ${esc(e.s)}</small><b>${esc(v[3])}</b>${innerWidth<600?'':'<span>'+esc(v[4])+'</span>'}`;
@@ -547,12 +657,13 @@ function tour(e){
 // ---------------------------------------------------------------- popups
 function openPop(e,i){
   const v=e.ev[i], p=proj([v[2],v[1]]); if(!p) return;
-  const tr=d3.zoomTransform(svg.node()); const x=tr.applyX(p[0]), y=tr.applyY(p[1]);
+  const zt=d3.zoomTransform(svg.node()); const x=zt.applyX(p[0]), y=zt.applyY(p[1]);
   pop.innerHTML = `<button aria-label="${esc(tr('close'))}">×</button><small><i style="background:${e.c}"></i>${esc(yr(v[0]))} · ${esc(e.n)}</small><b>${esc(v[3])}</b>${esc(v[4])}`;
   pop.hidden=false;
   const pw=pop.offsetWidth, ph=pop.offsetHeight;
   pop.style.left = Math.max(8, Math.min(W-pw-8, x-pw/2))+'px';
-  pop.style.top = (y-ph-14 > 8 ? y-ph-14 : Math.min(H-ph-8, y+14))+'px';
+  const vb = viewBox(), lo = vb[1]+8, hi = vb[3]-ph-8;
+  pop.style.top = Math.max(lo, Math.min(hi, y-ph-14 > lo ? y-ph-14 : y+14))+'px';
   pop.querySelector('button').onclick = hidePop;
 }
 function hidePop(){ pop.hidden = true; }
@@ -565,9 +676,16 @@ function select(id, fly){
   renderPanel(); render(true); if(fly) fitEmpire(BY[id]);
 }
 document.addEventListener('click', ev => {
+  if(ev.target.closest('[data-close]')){ closeSheet(); return; }
+  const tb = ev.target.closest('.tabs button'); if(tb){ setTab(tb.dataset.tab); return; }
+  if(ev.target.closest('#mopt')){ openSheet('opts'); return; }
+  if(ev.target.closest('#mcOpen')){ openSheet('info','res'); return; }
+  if(ev.target.closest('#mcHit')){ openSheet('info','hit'); return; }
+  if(ev.target.closest('#spdPill')){ setSpeed(SPEEDS[(SPEEDS.indexOf(speed)+1)%SPEEDS.length]); return; }
+  const dh = ev.target.closest('#dockH'); if(dh){ if(performance.now()-dockSwipeAt > 450) toggleDock(); return; }
   const c = ev.target.closest('#alive .chip'); if(c){ select(c.dataset.id,false); return; }
   const l = ev.target.closest('#lbls button'); if(l){ const e=BY[l.dataset.id]; select(e.id,true); if(!alive(e,t)) setT(Math.max(e.from, Math.min(e.to, e.peak[1]))); return; }
-  const m = ev.target.closest('#moments .chip'); if(m){ const mm=MOMENTS[+m.dataset.i]; pause(); select(mm[1],false); setT(mm[0]); resetZoom(); return; }
+  const m = ev.target.closest('#moments .chip'); if(m){ const mm=MOMENTS[+m.dataset.i]; closeSheet(); pause(); select(mm[1],false); setT(mm[0]); resetZoom(); return; }
   const sp = ev.target.closest('#spd button'); if(sp){ setSpeed(+sp.dataset.s); return; }
   const md = ev.target.closest('#mode button'); if(md){ mode = md.dataset.m; for(const b of document.querySelectorAll('#mode button')) b.setAttribute('aria-pressed', b===md); render(true); return; }
 });
@@ -578,7 +696,56 @@ $('#f1').onclick = () => setT(Math.round(t)+1);
 $('#f10').onclick = () => setT(Math.round(t)+10);
 $('#rng').addEventListener('input', ev => setT(+ev.target.value));
 $('#pev').addEventListener('change', ev => { pauseOnEv = ev.target.checked; });
-$('#goto').addEventListener('submit', ev => { ev.preventDefault(); const v=parseInt($('#gy').value,10); if(!isNaN(v)){ pause(); setT(v); } });
+$('#goto').addEventListener('submit', ev => { ev.preventDefault(); const v=parseInt($('#gy').value,10); if(!isNaN(v)){ $('#gy').blur(); closeSheet(); pause(); setT(v); } });
+
+// ---------------------------------------------------------------- phone: sheets, dock, moved controls
+function openSheet(n, tab){
+  if(!isMobile()) return; sheet = n; hidePop();
+  if(n==='info') setTab(tab||'res');
+  const b = document.body.classList; b.add('sheet-open'); b.toggle('sheet-info', n==='info'); b.toggle('sheet-opts', n==='opts');
+}
+function closeSheet(){ sheet = ''; document.body.classList.remove('sheet-open','sheet-info','sheet-opts'); }
+function setTab(tb){
+  ptab = tb; const p = $('#panel'); p.dataset.tab = tb;
+  for(const b of p.querySelectorAll('.tabs button')) b.setAttribute('aria-selected', b.dataset.tab===tb);
+  const pb = p.querySelector('.pbody'); if(pb && isMobile()) pb.scrollTop = 0;
+}
+function toggleDock(force){
+  const open = force===undefined ? !document.body.classList.contains('dockopen') : force;
+  document.body.classList.toggle('dockopen', open);
+  $('#dockH').setAttribute('aria-expanded', open); $('#dockH').setAttribute('aria-label', tr(open ? 'hideAll' : 'showAll'));
+  if(ready) drawLanes();
+}
+// drag a sheet down by its header to close it; swipe the dock handle up or down
+let sw = null, dockSwipeAt = 0;
+document.addEventListener('pointerdown', ev => {
+  if(!isMobile()) return;
+  const dh = ev.target.closest('#dockH'); if(dh){ sw = {dock:true, y0:ev.clientY, dy:0, id:ev.pointerId}; return; }
+  if(!sheet) return;
+  const h = ev.target.closest('.panel .handle, .panel .ph, #opts .handle, #opts .ohead'); if(!h || ev.target.closest('.x')) return;
+  sw = {sh:h.closest('.panel, #opts'), y0:ev.clientY, dy:0, id:ev.pointerId};
+});
+document.addEventListener('pointermove', ev => {
+  if(!sw || ev.pointerId!==sw.id) return; sw.dy = ev.clientY - sw.y0;
+  if(sw.sh && sw.dy>4){ sw.sh.style.transition='none'; sw.sh.style.transform=`translateY(${sw.dy}px)`; }
+});
+function swEnd(ev){
+  if(!sw) return; const s = sw; sw = null;
+  if(s.dock){ if(ev.type==='pointerup' && Math.abs(s.dy)>24){ dockSwipeAt = performance.now(); toggleDock(s.dy<0); } return; }
+  s.sh.style.transition=''; s.sh.style.transform='';
+  if(s.dy>90) closeSheet();
+}
+document.addEventListener('pointerup', swEnd); document.addEventListener('pointercancel', swEnd);
+document.addEventListener('keydown', ev => { if(ev.key==='Escape' && sheet) closeSheet(); });
+// the same controls live in the toolbar on desktop and in the Options sheet on phones
+const MOVE = ['#lang','#spd','#mode','.chk','#goto','#moments','#foot','#toasts'].map(q => $(q));
+const SLOTS = MOVE.map(el => { const c = document.createComment('slot'); el.before(c); return c; });
+function placeControls(){
+  if(isMobile()){ $('#oLang').append(MOVE[0]); for(const el of MOVE.slice(1,7)) $('#obody').append(el); $('#bottom').prepend(MOVE[7]); }
+  else MOVE.forEach((el,i) => SLOTS[i].after(el));
+}
+placeControls();
+MQ.addEventListener('change', () => { closeSheet(); document.body.classList.remove('dockopen'); placeControls(); if(ready){ drawLanes(); layout(); } });
 document.addEventListener('keydown', ev => {
   if(ev.target.closest('input,textarea,select')) return;
   if(ev.key===' '){ ev.preventDefault(); playing?pause():play(); }
@@ -634,6 +801,12 @@ function applyUI(){
   $('#lbls').innerHTML = EMP.map(e=>`<button data-id="${e.id}" title="${esc(e.n)}"${e.id===sel?' class="on"':''}>${esc(e.s)}</button>`).join('');
   $('#rng').setAttribute('aria-label', T.year); $('#lanes').setAttribute('aria-label', T.lanesAria);
   $('#foot').innerHTML = `${esc(T.foot1)}<a href="https://github.com/aourednik/historical-basemaps">${esc(T.foot2)}</a>${esc(T.foot3)}`;
+  $('#mopt').setAttribute('aria-label', T.options); $('#opts').setAttribute('aria-label', T.options);
+  $('#oTitle').textContent = T.title; $('#oSub').textContent = T.sub; $('#tLang2').textContent = T.langLbl;
+  for(const b of document.querySelectorAll('#scrim, #opts [data-close]')) b.setAttribute('aria-label', T.close);
+  $('#mcOpen').setAttribute('aria-label', T.openPanel); $('#mcHitLbl').textContent = T.evShort;
+  $('#dockH').setAttribute('aria-label', document.body.classList.contains('dockopen') ? T.hideAll : T.showAll);
+  updatePill();
 }
 $('#lang').addEventListener('click', ev => {
   const b = ev.target.closest('button[data-l]'); if(!b || b.dataset.l===LANG) return;
@@ -661,7 +834,7 @@ Promise.all([loadLang(pickLang()), fetch('imperios.json').then(r=>{ if(!r.ok) th
   }
   gEmp.on('click', ev => { const g=ev.target.closest('.emp'); if(g){ ev.stopPropagation(); select(g.dataset.id,false); } });
   ready = true; $('#load').remove();
-  layout(); drawLanes(); renderPanel(); render(true);
+  layout(); drawLanes(); renderPanel(); render(true); if(isMobile()) layout();
   let tmo=null; const mro = new ResizeObserver(() => { clearTimeout(tmo); tmo=setTimeout(layout,120); }); mro.observe(mapbox);
   const lro = new ResizeObserver(() => drawLanes()); lro.observe(trk);
 })
