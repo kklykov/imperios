@@ -98,7 +98,7 @@ h1{font:600 clamp(28px,3.1vw,40px)/1.05 Spectral,Georgia,serif;letter-spacing:-.
 .fall b,.cap b{color:var(--ink);font-weight:600}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 14px}
 .btn{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:15px}
-.btn.pri{background:var(--sel);border-color:var(--sel);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.btn.pri{background:var(--sel);border-color:var(--sel);color:var(--selInk,#fff)}
 .panel h3{font-size:15px;margin:4px 0 6px}
 .evs{list-style:none;margin:0;padding:0}
 .evs button{display:grid;grid-template-columns:5.6em minmax(0,1fr);column-gap:10px;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:8px 6px;border-radius:0}
@@ -164,6 +164,22 @@ h1{font:600 clamp(28px,3.1vw,40px)/1.05 Spectral,Georgia,serif;letter-spacing:-.
 .rels .rl{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 .rels .chip small{color:var(--mute);font-size:12px}
 .chip small.av{display:none}
+.tour{position:absolute;left:12px;bottom:12px;z-index:4;width:min(400px,calc(100% - 80px));background:var(--bg);color:var(--ink);border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.35);padding:12px 14px}
+.tour[hidden]{display:none}
+.th{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);min-width:0}
+.th span{white-space:nowrap;font-variant-numeric:tabular-nums}
+.th b{color:var(--ink);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.th .x{margin-left:auto;flex:none;width:40px;height:40px;border-radius:20px;border:0;background:var(--card);font-size:22px;line-height:1;display:grid;place-items:center}
+.tour h4{margin:4px 0 4px;font:600 22px/1.15 Spectral,Georgia,serif;text-wrap:balance}
+.tour p{margin:0 0 10px;font-size:15px}
+.tb{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tb button{height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:14px;padding:0 12px}
+.tb button:disabled{opacity:.4;cursor:default}
+.tb .pri{margin-left:auto;background:var(--sel);border-color:var(--sel);color:var(--selInk,#fff)}
+#tAuto[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tprog{height:3px;border-radius:2px;background:var(--line);margin-top:10px;overflow:hidden}
+.tprog i{display:block;height:100%;width:0;background:var(--sel);transition:width .3s}
+.touring #toasts,.touring .rank{display:none}
 .deck{margin-top:14px}
 .m-only{display:none}
 .bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
@@ -296,6 +312,12 @@ header .ttl{display:none}
 .obody .moments>span{width:100%;font-size:13px;font-weight:600}
 .obody footer{margin:0;font-size:12px}
 .rank{display:none}
+.tour{position:static;width:auto;box-shadow:0 4px 18px rgba(0,0,0,.28);padding:10px 12px 12px}
+.tour h4{font-size:19px}
+.tour p{font-size:14px;margin-bottom:8px}
+.touring #mcard{display:none}
+.obody .tours{margin:0}
+.obody .tours>span{width:100%;font-size:13px;font-weight:600}
 .now .chip small.av{display:inline;color:#56656b;font-size:12px}
 #hint{top:132px;left:16px;transform:none;max-width:calc(100% - 96px)}
 .place{position:fixed;left:0;right:0;top:auto;bottom:0;width:auto;max-height:56dvh;border-radius:20px 20px 0 0;z-index:20;padding:12px 16px 18px;box-shadow:0 -8px 30px rgba(0,0,0,.3)}
@@ -328,6 +350,12 @@ header .ttl{display:none}
     <div id="hint" hidden></div>
     <div class="rank" id="rank" hidden><button id="rankH" aria-expanded="true"><span id="rankT"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button><div class="rkb" id="rkb"></div></div>
     <div class="place" id="place" hidden></div>
+    <div class="tour" id="tourCard" hidden aria-live="polite">
+      <div class="th"><span id="tN"></span><b id="tTitle"></b><button class="x" data-tourx aria-label="Salir de la visita">×</button></div>
+      <h4 id="tsT"></h4><p id="tsX"></p>
+      <div class="tb"><button id="tPrev">‹ <span id="tPrevL">Anterior</span></button><button id="tAuto" aria-pressed="false">Automático</button><button id="tNext" class="pri">Siguiente ›</button></div>
+      <div class="tprog"><i id="tProg"></i></div>
+    </div>
     <button id="mopt" class="m-only" aria-label="Opciones"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button>
     <div id="toasts" aria-live="polite"></div>
     <div class="tip" id="tip" hidden></div>
@@ -358,6 +386,7 @@ header .ttl{display:none}
       <label class="chk"><input type="checkbox" id="pev"> <span id="tPev">Pausar en cada hito</span></label>
       <form id="goto"><label for="gy" id="tGoto">Ir al año</label><input id="gy" type="number" inputmode="numeric" placeholder="1492 o -323" min="-560" max="2000"><button type="submit" id="tGo">Ir</button></form>
     </div>
+    <div class="moments tours" id="tours"><span id="tTours">Visitas guiadas</span></div>
     <div class="moments" id="moments"><span id="tMom">Momentos</span></div>
     <div class="tl">
       <div class="lbls" id="lbls"></div>
@@ -404,6 +433,7 @@ let nf1 = new Intl.NumberFormat('es-ES',{minimumFractionDigits:1,maximumFraction
 let nf0 = new Intl.NumberFormat('es-ES');
 let T = null, LANG = 'es';
 const tr = (k,o={}) => !T ? '' : String(T[k]).replace(/\{(\w+)\}/g, (_,n) => o[n]);
+function inkOn(hex){ const n=parseInt(hex.slice(1),16), c=[n>>16&255,n>>8&255,n&255].map(v=>{ v/=255; return v<=.03928 ? v/12.92 : Math.pow((v+.055)/1.055,2.4); }); return (.2126*c[0]+.7152*c[1]+.0722*c[2]) > .36 ? '#13201f' : '#ffffff'; }
 function yr(y){let r=Math.round(y); if(r===0) r = y<0?-1:1; if(LANG==='en') return r<0 ? `${-r} BC` : r<1000 ? `AD ${r}` : `${r}`; return r<0 ? `${-r} a. C.` : r<1000 ? `${r} d. C.` : `${r}`;}
 function km(a){return a>=1000 ? nf1.format(a/1000)+' M km²' : nf0.format(Math.round(a)*1000)+' km²';}
 function span(e){const n=e.to-e.from-(e.from<0&&e.to>0?1:0); return tr('years',{n:nf0.format(n)});}
@@ -473,7 +503,10 @@ function layout(){
   render(true); drawGhost(); drawPlace();
 }
 function viewBox(){ // part of the map not covered by the floating UI
-  if(!isMobile()) return [0,0,W,H];
+  if(!isMobile()){
+    if(tour){ const c = $('#tourCard'), cw = c.offsetWidth+24, ch = c.offsetHeight+24; return (W-cw)*H >= W*(H-ch) ? [cw,0,W,H] : [0,0,W,H-ch]; }
+    return [0,0,W,H];
+  }
   const b = $('#bottom'); if(b && !document.body.classList.contains('dockopen') && b.offsetHeight) bottomH = b.offsetHeight;
   const top = 128; return [0, top, W, Math.max(top+140, H-bottomH-6)];
 }
@@ -566,7 +599,7 @@ function slowUpdate(){
 let sparkDraw = null, sro = null, SP = null;
 function renderPanel(){
   const e = BY[sel];
-  document.documentElement.style.setProperty('--sel', e.c);
+  document.documentElement.style.setProperty('--sel', e.c); document.documentElement.style.setProperty('--selInk', inkOn(e.c));
   $('#panel').innerHTML = `
   <button class="handle m-only" data-close aria-label="${esc(tr('close'))}"><i></i></button>
   <div class="ph"><span class="sw" style="background:${e.c}"></span><div><h2>${esc(e.n)}</h2><p class="dates">${esc(yr(e.from))} – ${esc(yr(e.to))} · ${span(e)}</p></div><button class="x m-only" data-close aria-label="${esc(tr('close'))}">×</button></div>
@@ -588,7 +621,7 @@ function renderPanel(){
   <ol class="evs" id="evs">${e.ev.map((v,i)=>`<li data-i="${i}"><button data-i="${i}"><span class="ey">${esc(yr(v[0]))}</span><span class="et">${esc(v[3])}</span><span class="ed">${esc(v[4])}</span></button></li>`).join('')}</ol></div></div>`;
   setTab(ptab);
   $('#mcSw').style.background = e.c; $('#mcName').textContent = e.n; $('#mcCount').textContent = e.ev.length;
-  $('#bTour').onclick = () => { closeSheet(); tour(e); };
+  $('#bTour').onclick = () => { closeSheet(); playEmpire(e); };
   $('#bFit').onclick = () => { closeSheet(); fitEmpire(e); };
   $('#bCmp').onclick = () => { closeSheet(); startCompare(e); };
   $('#bShare').onclick = share;
@@ -705,14 +738,14 @@ function laneEvent(ev, first){
   if(first && !(isMobile() && !document.body.classList.contains('dockopen'))){ dragRow = Math.floor((ev.clientY - r.top)/lh); const e=EMP[dragRow]; if(e && e.id!==sel) select(e.id,false); }
   setT(y);
 }
-$('#lanes').addEventListener('pointerdown', ev => { if(!laneX) return; drag=true; $('#lanes').setPointerCapture(ev.pointerId); laneEvent(ev,true); });
+$('#lanes').addEventListener('pointerdown', ev => { if(!laneX) return; tw=null; drag=true; $('#lanes').setPointerCapture(ev.pointerId); laneEvent(ev,true); });
 $('#lanes').addEventListener('pointermove', ev => { if(drag) laneEvent(ev,false); });
 $('#lanes').addEventListener('pointerup', () => { drag=false; });
 $('#lanes').addEventListener('pointercancel', () => { drag=false; });
 
 // ---------------------------------------------------------------- time control
 function setT(v){ t = Math.max(T0, Math.min(T1, v)); render(false); }
-function play(){ if(t>=T1-0.5) t=T0; playing=true; $('#play').innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${IC.pause}</svg>`; $('#play').setAttribute('aria-label',tr('pause')); last=performance.now(); }
+function play(){ tw=null; if(t>=T1-0.5) t=T0; playing=true; $('#play').innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${IC.pause}</svg>`; $('#play').setAttribute('aria-label',tr('pause')); last=performance.now(); }
 function pause(){ playing=false; stopAt=null; $('#play').innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${IC.play}</svg>`; $('#play').setAttribute('aria-label',tr('play')); render(true); }
 function setSpeed(s){ speed=s; for(const b of document.querySelectorAll('#spd button')) b.setAttribute('aria-pressed', +b.dataset.s===s); updatePill(); }
 function updatePill(){ $('#spdPill').textContent = `${speed} ${tr('perSec')}`; }
@@ -743,7 +776,7 @@ function toast(e,v){
   box.appendChild(d); while(box.children.length>max) box.firstChild.remove();
   setTimeout(()=>d.remove(), 6500);
 }
-function tour(e){
+function playEmpire(e){
   select(e.id,false); fitEmpire(e); t = e.from;
   const target = (e.to-e.from)/40; let best=SPEEDS[0]; for(const s of SPEEDS) if(Math.abs(s-target)<Math.abs(best-target)) best=s;
   setSpeed(best); render(true); play(); stopAt = e.to;
@@ -776,6 +809,11 @@ function select(id, fly){
 document.addEventListener('click', ev => {
   if(ev.target.closest('[data-close]')){ closeSheet(); return; }
   if(ev.target.closest('[data-placeclose]')){ togglePlace(false); return; }
+  const tc = ev.target.closest('[data-tour]'); if(tc){ startTour(tc.dataset.tour); return; }
+  if(ev.target.closest('[data-tourx]')){ endTour(); return; }
+  if(ev.target.closest('#tPrev')){ if(tour) tourGo(tour.i-1); return; }
+  if(ev.target.closest('#tNext')){ if(tour){ if(tour.i >= tour.def.st.length-1) endTour(); else tourGo(tour.i+1); } return; }
+  if(ev.target.closest('#tAuto')){ if(tour){ tour.auto = !tour.auto; renderTourCard(); if(tour.auto){ if(!tw) scheduleAuto(); } else clearTimeout(autoT); } return; }
   if(ev.target.closest('[data-cmpoff]')){ ghost = null; drawGhost(); updateHint(); return; }
   const pk = ev.target.closest('[data-pk]'); if(pk){ const r = placeRes[+pk.dataset.pk]; if(r){ select(r.e.id,false); if(!(t>=r.from && t<=r.to)) setT(Math.round(r.from + Math.min((r.to-r.from)/2, 15))); } return; }
   const rl = ev.target.closest('[data-rel]'); if(rl){ jumpRel(rl.dataset.rel); return; }
@@ -799,7 +837,7 @@ $('#b10').onclick = () => setT(Math.round(t)-10);
 $('#b1').onclick = () => setT(Math.round(t)-1);
 $('#f1').onclick = () => setT(Math.round(t)+1);
 $('#f10').onclick = () => setT(Math.round(t)+10);
-$('#rng').addEventListener('input', ev => setT(+ev.target.value));
+$('#rng').addEventListener('input', ev => { tw=null; setT(+ev.target.value); });
 $('#pev').addEventListener('change', ev => { pauseOnEv = ev.target.checked; });
 $('#goto').addEventListener('submit', ev => { ev.preventDefault(); const v=parseInt($('#gy').value,10); if(!isNaN(v)){ $('#gy').blur(); closeSheet(); pause(); setT(v); } });
 
@@ -841,13 +879,16 @@ function swEnd(ev){
   if(s.dy>90) closeSheet();
 }
 document.addEventListener('pointerup', swEnd); document.addEventListener('pointercancel', swEnd);
-document.addEventListener('keydown', ev => { if(ev.key!=='Escape') return; if(sheet) closeSheet(); else if(placeOn) togglePlace(false); else if(ghost){ ghost=null; drawGhost(); updateHint(); } });
+document.addEventListener('keydown', ev => { if(ev.key!=='Escape') return; if(sheet) closeSheet(); else if(tour) endTour(); else if(placeOn) togglePlace(false); else if(ghost){ ghost=null; drawGhost(); updateHint(); } });
 // the same controls live in the toolbar on desktop and in the Options sheet on phones
-const MOVE = ['#lang','#spd','#mode','.chk','#goto','#moments','#foot','#toasts','#place'].map(q => $(q));
+const MOVE = ['#lang','#tours','#spd','#mode','.chk','#goto','#moments','#foot','#toasts','#place','#tourCard'].map(q => $(q));
 const SLOTS = MOVE.map(el => { const c = document.createComment('slot'); el.before(c); return c; });
 function placeControls(){
-  if(isMobile()){ $('#oLang').append(MOVE[0]); for(const el of MOVE.slice(1,7)) $('#obody').append(el); $('#bottom').prepend(MOVE[7]); $('.app').append(MOVE[8]); }
-  else MOVE.forEach((el,i) => SLOTS[i].after(el));
+  if(isMobile()){
+    const [lang, tours, spd, md, chk, gt, mom, foot, toasts, plc, tc] = MOVE;
+    $('#obody').prepend(tours); $('#oLang').append(lang); $('#obody').append(spd, md, chk, gt, mom, foot);
+    $('#bottom').prepend(toasts); $('.app').append(plc); $('#bottom').insertBefore(tc, $('#deck'));
+  } else MOVE.forEach((el,i) => SLOTS[i].after(el));
 }
 placeControls();
 MQ.addEventListener('change', () => { closeSheet(); document.body.classList.remove('dockopen'); placeControls(); if(ready){ drawLanes(); layout(); } });
@@ -1003,6 +1044,64 @@ function share(){
   if(isMobile() && navigator.share){ navigator.share({title:T.title, url}).catch(err => { if(!err || err.name!=='AbortError') copy(); }); } else copy();
 }
 
+// ---------------------------------------------------------------- guided tours
+// step: [year, empire to select, map box [lonW, latS, lonE, latN] or 'w' for the whole world]; texts in the language files
+const TOURS = [
+  {id:'roma', e:'roma', st:[[-509,'roma',[6,36,20,47]],[-264,'roma',[6,36,20,47]],[-146,'roma',[-10,28,36,48]],[-44,'roma',[-10,28,42,56]],[-27,'roma',[-10,24,42,56]],[117,'roma',[-12,22,52,58]],[271,'roma',[-12,22,52,58]],[395,'roma',[-12,22,52,58]],[476,'roma',[-6,30,24,52]]]},
+  {id:'alejandro', e:'alejandro', st:[[-336,'alejandro',[16,33,34,45]],[-334,'alejandro',[16,33,42,45]],[-333,'alejandro',[22,30,42,43]],[-331,'alejandro',[22,22,40,37]],[-331,'alejandro',[28,24,56,42]],[-330,'alejandro',[38,22,66,42]],[-327,'alejandro',[52,28,76,46]],[-326,'alejandro',[58,22,82,40]],[-323,'alejandro',[14,18,82,47]]]},
+  {id:'mongol', e:'mongol', st:[[1206,'mongol',[85,35,132,56]],[1215,'mongol',[90,30,132,54]],[1221,'mongol',[45,28,105,54]],[1241,'mongol',[10,36,65,62]],[1258,'mongol',[30,22,65,46]],[1279,'mongol',[15,8,145,68]],[1294,'mongol',[15,8,145,68]],[1368,'mongol',[85,28,132,56]]]},
+  {id:'global', e:'espanol', st:[[1492,'espanol',[-95,5,40,52]],[1494,'espanol',[-85,-35,25,50]],[1521,'espanol',[-112,5,-78,32]],[1522,'espanol','w'],[1527,'inca',[-88,-42,-58,6]],[1529,'otomano',[8,24,52,52]],[1556,'mogol',[58,12,96,40]],[1565,'espanol',[95,-5,140,28]],[1600,'britanico','w']]},
+  {id:'china', e:'han', st:[[-206,'han',[92,15,132,46]],[-60,'han',[68,15,132,48]],[220,'han',[92,15,132,46]],[618,'tang',[68,15,132,48]],[755,'tang',[68,15,132,48]],[1279,'mongol',[68,12,138,56]],[1644,'qing',[90,15,138,56]],[1790,'qing',[68,12,140,56]],[1912,'qing',[68,12,140,56]]]},
+  {id:'y1683', e:'otomano', st:[[1683,'otomano',[8,22,52,52]],[1683,'espanol',[-120,-56,-32,40]],[1683,'mogol',[58,5,96,40]],[1683,'qing',[88,15,138,56]],[1683,'ruso',[25,38,180,76]],[1683,'britanico',[-95,8,-50,52]],[1683,'otomano','w']]}
+];
+let TT = {}, tour = null, tw = null, autoT = null;
+function zoomToBounds(x0,y0,x1,y1,dur){
+  const vb = viewBox(), vw = vb[2]-vb[0], vh = vb[3]-vb[1], cx = (vb[0]+vb[2])/2, cy = (vb[1]+vb[3])/2;
+  const s = Math.max(minK, Math.min(8, 0.92/Math.max((x1-x0)/vw,(y1-y0)/vh)));
+  svg.transition().duration(reduce?0:dur).call(zoom.transform, d3.zoomIdentity.translate(cx - s*(x0+x1)/2, cy - s*(y0+y1)/2).scale(s));
+}
+function fitBox(b, dur){
+  const P = [];
+  for(let i=0; i<=6; i++){ const lon = b[0]+(b[2]-b[0])*i/6; for(const lat of [b[1], (b[1]+b[3])/2, b[3]]){ const q = proj([lon,lat]); if(q) P.push(q); } }
+  if(P.length) zoomToBounds(d3.min(P,q=>q[0]), d3.min(P,q=>q[1]), d3.max(P,q=>q[0]), d3.max(P,q=>q[1]), dur);
+}
+function tweenTo(y, ms, done){
+  const y0 = t, t0 = performance.now(), tok = {}; pause(); tw = tok;
+  if(!ms){ setT(y); tw = null; if(done) done(); return; }
+  const step = now => { if(tw!==tok) return; const k = Math.min(1,(now-t0)/ms), ez = k<.5 ? 2*k*k : 1 - Math.pow(-2*k+2,2)/2;
+    setT(y0 + (y-y0)*ez); if(k<1) requestAnimationFrame(step); else { tw = null; render(true); if(done) done(); } };
+  requestAnimationFrame(step);
+}
+function startTour(id){
+  const def = TOURS.find(x=>x.id===id); if(!def) return;
+  closeSheet(); if(placeOn) togglePlace(false); hidePop();
+  if(mode!=='all'){ mode='all'; for(const b of document.querySelectorAll('#mode button')) b.setAttribute('aria-pressed', b.dataset.m==='all'); }
+  tour = {def, i:-1, auto:false}; document.body.classList.add('touring'); $('#tourCard').hidden = false; tourGo(0);
+}
+function endTour(){ tour = null; tw = null; clearTimeout(autoT); document.body.classList.remove('touring'); $('#tourCard').hidden = true; }
+function tourText(i){ return ((TT[tour.def.id]||{}).s||[])[i] || ['','']; }
+function tourGo(i){
+  if(!tour || i<0 || i>=tour.def.st.length) return;
+  clearTimeout(autoT); tour.i = i; const [y, eid, box] = tour.def.st[i];
+  if(eid!==sel) select(eid,false);
+  renderTourCard();
+  const ms = reduce ? 0 : Math.max(700, Math.min(3500, Math.abs(y-t)*12));
+  requestAnimationFrame(() => { if(box==='w') resetZoom(); else if(box) fitBox(box, Math.max(900, ms)); });
+  tweenTo(y, ms, () => { if(tour && tour.auto) scheduleAuto(); });
+}
+function scheduleAuto(){
+  clearTimeout(autoT); const words = (tourText(tour.i)[1]||'').split(/\s+/).length;
+  autoT = setTimeout(() => { if(!tour || !tour.auto) return; if(tour.i < tour.def.st.length-1) tourGo(tour.i+1); else { tour.auto = false; renderTourCard(); } }, Math.max(6000, Math.min(14000, words*330)));
+}
+function renderTourCard(){
+  if(!tour || !T) return; const n = tour.def.st.length, i = tour.i, [h, p] = tourText(i);
+  $('#tN').textContent = tr('tourStep',{i:i+1, n}); $('#tTitle').textContent = (TT[tour.def.id]||{}).t || '';
+  $('#tsT').textContent = h; $('#tsX').textContent = p; $('#tPrev').disabled = i<=0;
+  $('#tNext').textContent = i>=n-1 ? tr('tourEnd') : tr('tourNext')+' ›';
+  $('#tAuto').textContent = tr('tourAuto'); $('#tAuto').setAttribute('aria-pressed', tour.auto);
+  $('#tProg').style.width = ((i+1)/n*100)+'%';
+}
+
 // ---------------------------------------------------------------- languages
 const LANGS = ['es','en'], langCache = {};
 function pickLang(){
@@ -1018,6 +1117,7 @@ function setLang(d){
     e.n=x.n; e.s=x.s; e.cap=x.cap; e.sum=x.sum; e.fall=x.fall; e.capN=x.capN||[];
     e.ph=e.ph0.map((p,i)=>[p[0],p[1],x.ph[i]]); e.ev=e.ev0.map((v,i)=>[v[0],v[1],v[2],x.ev[i][0],x.ev[i][1]]);
   }
+  TT = d.tours || {};
   applyUI();
 }
 function applyUI(){
@@ -1047,6 +1147,11 @@ function applyUI(){
   $('#dockH').setAttribute('aria-label', document.body.classList.contains('dockopen') ? T.hideAll : T.showAll);
   updatePill();
   $('#zplace').setAttribute('aria-label', T.placeBtn);
+  $('#tTours').textContent = T.tours;
+  for(const c of document.querySelectorAll('#tours .chip')) c.remove();
+  $('#tours').insertAdjacentHTML('beforeend', TOURS.map(x=>`<button class="chip" data-tour="${x.id}"><i style="background:${BY[x.e].c}"></i>${esc((TT[x.id]||{}).t||x.id)}</button>`).join(''));
+  $('#tPrevL').textContent = T.tourPrev; $('#tourCard [data-tourx]').setAttribute('aria-label', T.tourExit);
+  renderTourCard();
   if(ready){ buildRank(); renderPlace(); drawGhost(); }
   updateHint();
 }
