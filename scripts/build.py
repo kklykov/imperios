@@ -337,6 +337,85 @@ def build():
                       (1957, U(N(*L1957), ADEN)), (1960, U(N(*L1960), ADEN)), (1962, U(N(*L1962), ADEN)),
                       (1966, U(N(*L1966), ADEN)), (1971, N(*L1971)), (1980, N(*L1980)), (1984, N(*L1984)),
                       (1997, N('United Kingdom', 'Hong Kong', 'Falkland Is.', 'Bermuda'))]
+
+    # ================= new empires (2nd batch)
+    def FORT(lon, lat, d=0.35):
+        return P([(lon-d, lat-d), (lon+d, lat-d), (lon+d, lat+d), (lon-d, lat+d)])
+    # --- Parthian
+    PARTH0 = P([(54, 38.5), (58, 38.8), (61.5, 37), (60.5, 35), (56, 35.5), (54, 36.5)])
+    E['parto'] = [(-247, PARTH0), (-200, H('bc200', '^Parthia$')), (-100, H('bc100', '^Parthia$')), (-1, H('bc1', 'Parthian Empire')),
+                  (100, H('100', 'Parthian Empire')), (200, H('200', 'Parthian Empire')), (224, H('200', 'Parthian Empire'))]
+    # --- Sasanian
+    S2, S3, S4, S5 = H('200', 'Parthian Empire'), H('300', 'Parthian Empire'), H('400', '^Persia$'), H('500', 'Sasanian Empire')
+    S6c = H('600', 'Sasanian Empire'); S6 = U(S6c, H('600', 'Sasanian dependencies'))
+    KHOS = U(S6c, D(I(E6, B(24.5, 20, 42, 36.8)), B(23, 34.6, 28.8, 36.8)), I(E6, B(35, 36.8, 42, 41.5)))  # Khosrow II's occupation of Byzantine Syria, Egypt and eastern Anatolia
+    E['sasanida'] = [(224, S2), (260, S3), (300, S3), (400, S4), (500, S5), (600, S6), (614, S6), (619, KHOS), (626, KHOS), (628, S6c), (636, S6c),
+                     (637, D(S6c, B(38, 25, 48.3, 38))), (642, I(S6c, B(52, 22, 75, 42))), (651, I(S6c, B(56, 30, 66, 40)))]
+    # --- Mali
+    MA = lambda y: H(str(y), '^Mali$')
+    E['mali'] = [(1235, MA(1200)), (1279, MA(1279)), (1300, MA(1300)), (1380, MA(1400)), (1400, MA(1400)), (1460, MA(1400)), (1492, MA(1492)),
+                 (1500, MA(1500)), (1600, MA(1650)), (1670, MA(1700))]
+    # --- Aztec
+    VALLE = P([(-99.6, 19.95), (-98.7, 19.95), (-98.7, 19.05), (-99.6, 19.05)])
+    AZ69 = P([(-100.2, 20.4), (-97.8, 20.6), (-96.5, 19.6), (-97, 18.2), (-98.6, 17.4), (-100, 18), (-100.4, 19.4)])
+    AZE = H('1500', 'Aztec Empire')
+    E['azteca'] = [(1428, VALLE), (1440, VALLE), (1469, AZ69), (1486, U(AZ69, H('1492', 'Mexihcah'))), (1502, AZE), (1519, AZE), (1521, AZE)]
+    # --- Carolingian
+    FK, CA8, CA9 = H('700', 'Frankish Kingdom', 'SUBJECTO'), H('800', 'Carolingian Empire'), U(H('900', 'West Francia'), H('900', 'East Francia'), H('900', 'Carolingian Empire'))
+    E['carolingio'] = [(751, FK), (768, FK), (774, U(FK, I(CA8, B(7, 42, 14, 47)))), (800, CA8), (814, CA8), (843, CA9), (888, CA9)]
+    # --- Gupta
+    G3, G4, G5 = H('300', 'Gupta Empire'), H('400', 'Gupta Empire'), H('500', 'Gupta Empire')
+    MAGADHA = Q([(82.5, 27.8), (88.6, 27.2), (88.6, 23.2), (82.5, 23.8)])
+    E['gupta'] = [(320, G3), (335, G3), (375, G4), (415, G4), (467, G4), (500, G5), (530, G5), (550, I(G5, MAGADHA))]
+    # --- Khmer
+    KH = lambda y: H(str(y), 'Khmer Empire')
+    E['jemer'] = [(802, I(KH(900), B(102, 10, 107.6, 15))), (900, KH(900)), (1000, KH(1000)), (1100, KH(1100)), (1181, KH(1100)), (1200, KH(1200)),
+                  (1279, KH(1279)), (1300, KH(1300)), (1400, KH(1400)), (1431, I(KH(1400), B(102, 10, 107.6, 14.5)))]
+    # --- Portuguese
+    PT = N('Portugal')
+    CEU, ELMINA, GOA = FORT(-5.32, 35.88, 0.25), FORT(-1.35, 5.1), FORT(73.95, 15.45, 0.3)
+    MALACA, ORMUZ, MOZI, SOFALA = FORT(102.25, 2.2), FORT(56.4, 27.1, 0.35), FORT(40.7, -15.0, 0.4), FORT(34.8, -20.2, 0.4)
+    BRC = P([(-35.0, -5.0), (-34.8, -8.0), (-37.0, -12.5), (-39.0, -17.5), (-40.8, -22.0), (-44.0, -23.2), (-48.6, -26.0), (-49.2, -25.0), (-45, -22.5), (-42.5, -20.0), (-40.5, -15.0), (-38.6, -11.0), (-36.2, -6.0)])
+    BR17 = P([(-50, 0), (-44, -2), (-35, -5), (-39, -15), (-41, -22), (-48.6, -26.5), (-54, -28), (-55, -22), (-52, -15), (-55, -8), (-52, -3)])
+    ANGC = P([(12.2, -6.0), (14.5, -6.5), (15.5, -9.5), (14.5, -12.5), (13.2, -13.0), (12.5, -12.0), (13.0, -9.0)])
+    MOZC = P([(40.5, -10.5), (41, -12), (40.5, -16), (37, -18.5), (35.5, -22), (35.6, -24.5), (33, -26), (32.6, -25.5), (34.5, -21), (35.5, -17.5), (38.5, -15), (39.8, -11)])
+    ISL = N('Cabo Verde', 'São Tomé and Principe')
+    P1515 = U(PT, CEU, ELMINA, ISL, GOA, MALACA, ORMUZ, MOZI, SOFALA, BRC)
+    P1700 = U(PT, ISL, N('Guinea-Bissau'), GOA, MOZC, ANGC, BR17, N('Macao'), N('Timor-Leste'))
+    P1750 = U(PT, ISL, N('Guinea-Bissau'), GOA, MOZC, ANGC, N('Brazil'), N('Macao'), N('Timor-Leste'))
+    P1822 = U(PT, ISL, N('Guinea-Bissau'), GOA, MOZC, ANGC, N('Macao'), N('Timor-Leste'))
+    P1891 = U(PT, ISL, N('Guinea-Bissau', 'Angola', 'Mozambique', 'Macao', 'Timor-Leste'), GOA)
+    E['portugues'] = [(1415, U(PT, CEU)), (1482, U(PT, CEU, ELMINA, N('Cabo Verde'))), (1500, U(PT, CEU, ELMINA, ISL)), (1515, P1515), (1557, U(P1515, N('Macao'))),
+                      (1600, U(P1515, N('Macao'), ANGC)), (1700, P1700), (1750, P1750), (1820, P1750), (1822, P1822), (1885, P1822), (1891, P1891),
+                      (1961, D(P1891, GOA)), (1974, D(P1891, GOA, N('Guinea-Bissau'))), (1975, D(P1891, GOA, N('Guinea-Bissau'))), (1976, N('Portugal', 'Macao')), (1999, N('Portugal', 'Macao'))]
+    # --- French colonial empire
+    FR = I(N('France'), B(-6, 41, 10, 52))
+    FRG, ANTI, REU = I(N('France'), B(-55, 1, -51, 6.5)), I(N('France'), B(-62, 14, -60.5, 16.6)), I(N('France'), B(55, -21.5, 56, -20.8))
+    QC0 = P([(-72.8, 46.0), (-70.6, 47.3), (-69.5, 47.9), (-69.8, 47.2), (-71.4, 46.5), (-72.6, 45.8)])
+    NF63 = P([(-74.5, 45.3), (-71, 46.6), (-66, 49.2), (-64.2, 48.8), (-66.5, 48), (-70.5, 46.6), (-74.2, 45)])
+    QUE83, SENG, PONDI = H('1783', '^Quebec$'), FORT(-16.4, 16.0, 0.4), FORT(79.8, 11.9, 0.25)
+    ALG1, ALGN, ALGS = I(N('Algeria'), B(1.5, 36.2, 4, 37.2)), I(N('Algeria'), B(-2.5, 34, 8.7, 37.2)), I(N('Algeria'), B(-2.5, 30, 9, 37.2))
+    COCH, SENC = I(N('Vietnam'), B(104, 8, 107.8, 11.6)), I(N('Senegal'), B(-17.6, 13.5, -14, 16.7))
+    GABC, CONC = I(N('Gabon'), B(8.5, -2, 11, 1.5)), I(N('Congo'), B(11, -5, 16, -1))
+    MOROC = D(N('Morocco'), RIF)
+    OLD = U(FR, ANTI, FRG)
+    L1900 = ['Algeria', 'Tunisia', 'Senegal', 'Mali', 'Guinea', "Côte d'Ivoire", 'Burkina Faso', 'Benin', 'Niger', 'Chad', 'Gabon', 'Congo', 'Central African Rep.',
+             'Mauritania', 'Madagascar', 'Djibouti', 'Comoros', 'Vietnam', 'Laos', 'Cambodia', 'New Caledonia', 'Fr. Polynesia']
+    L1920 = L1900 + ['Syria', 'Lebanon', 'Cameroon', 'Togo', 'Vanuatu']
+    rm = lambda lst, *xs: [n for n in lst if n not in xs]
+    L1946 = rm(L1920, 'Syria', 'Lebanon'); L1954 = rm(L1946, 'Vietnam', 'Laos', 'Cambodia'); L1956 = rm(L1954, 'Tunisia'); L1958 = rm(L1956, 'Guinea')
+    L1960 = ['Algeria', 'Djibouti', 'Comoros', 'New Caledonia', 'Fr. Polynesia', 'Vanuatu']
+    E['frances'] = [(1534, FR), (1608, U(FR, QC0)), (1663, U(FR, NF63, ANTI)), (1682, U(OLD, NF63, LUIS)), (1712, U(OLD, QUE83, LUIS, N('Haiti'), SENG)),
+                    (1754, U(OLD, QUE83, LUIS, N('Haiti'), SENG, PONDI)), (1763, U(OLD, N('Haiti'), SENG, PONDI)), (1803, U(OLD, N('Haiti'), SENG, PONDI)),
+                    (1804, U(OLD, SENG, PONDI)), (1830, U(OLD, REU, SENG, PONDI, ALG1)), (1848, U(OLD, REU, SENC, PONDI, ALGN)),
+                    (1870, U(OLD, REU, SENC, ALGN, COCH, N('Cambodia', 'New Caledonia'))),
+                    (1885, U(OLD, REU, ALGS, N('Senegal', 'Tunisia', 'Vietnam', 'Cambodia', 'New Caledonia', 'Fr. Polynesia'), GABC, CONC)),
+                    (1900, U(OLD, REU, N(*L1900))), (1912, U(OLD, REU, N(*L1900), MOROC)), (1920, U(OLD, REU, N(*L1920), MOROC)), (1939, U(OLD, REU, N(*L1920), MOROC)),
+                    (1946, U(OLD, REU, N(*L1946), MOROC)), (1954, U(OLD, REU, N(*L1954), MOROC)), (1956, U(OLD, REU, N(*L1956))), (1958, U(OLD, REU, N(*L1958))),
+                    (1960, U(N('France'), N(*L1960))), (1962, U(N('France'), N(*rm(L1960, 'Algeria')))), (1975, U(N('France'), N('Djibouti', 'New Caledonia', 'Fr. Polynesia', 'Vanuatu'))),
+                    (1977, U(N('France'), N('New Caledonia', 'Fr. Polynesia', 'Vanuatu'))), (1980, U(N('France'), N('New Caledonia', 'Fr. Polynesia')))]
+    # --- fix: Albania, Macedonia and Thrace stayed Ottoman after 1878 (missing in that snapshot) -> take them from 1900
+    E['otomano'] = [(y, U(g, I(OT(1900), B(18, 38.5, 30, 43.6))) if y == 1878 else g) for y, g in E['otomano']]
     return E
 
 

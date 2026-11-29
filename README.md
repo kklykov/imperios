@@ -1,8 +1,8 @@
 # Mayores imperios de la historia
 
-*English: an interactive map and timeline of 17 of the largest empires in history, from the Achaemenids to the British Empire. The page is available in Spanish and English.*
+*English: an interactive map and timeline of 26 of the largest empires in history, from the Achaemenids to the end of the Portuguese Empire in 1999. The page is available in Spanish and English.*
 
-Página interactiva con un mapa del mundo y una línea temporal para explorar 17 grandes imperios, desde el aqueménida (550 a. C.) hasta la devolución de Hong Kong (1997): cómo crecen, cuándo alcanzan su máxima extensión, cómo se derrumban y con qué otros imperios coincidieron.
+Página interactiva con un mapa del mundo y una línea temporal para explorar 26 grandes imperios, desde el aqueménida (550 a. C.) hasta la entrega de Macao (1999): cómo crecen, cuándo alcanzan su máxima extensión, cómo se derrumban y con qué otros imperios coincidieron.
 
 **Ver la página:** https://kklykov.github.io/imperios/
 
@@ -23,7 +23,7 @@ Página interactiva con un mapa del mundo y una línea temporal para explorar 17
 - Atajos de teclado: barra espaciadora (reproducir/pausar), flechas (±1 año), Mayús + flechas (±10 años).
 - En español y en inglés: botón ES | EN en la cabecera. Por defecto usa el idioma del navegador y recuerda la elección; también se puede forzar con `?lang=es` o `?lang=en` en la dirección.
 
-Imperios incluidos: aqueménida, Alejandro Magno, maurya, Roma (república e imperio), Han, bizantino, omeya, Tang, abasí, mongol, otomano, inca, español, mogol, ruso (zarato e imperio), Qing y británico.
+Imperios incluidos: aqueménida, Alejandro Magno, maurya, Roma (república e imperio), parto, Han, sasánida, gupta, bizantino, Tang, omeya, abasí, carolingio, jemer, mongol, Mali, otomano, portugués, azteca (Triple Alianza), inca, español, mogol, colonial francés, ruso (zarato e imperio), británico y Qing.
 
 ## Archivos
 
@@ -39,8 +39,9 @@ La página es estática: basta con servir la carpeta (por ejemplo, `python3 -m h
 
 ## Fuentes y limitaciones
 
-- Fronteras: [historical-basemaps](https://github.com/aourednik/historical-basemaps) de André Ourednik (GPL-3.0) y [Natural Earth](https://www.naturalearthdata.com/) (dominio público), con reconstrucciones propias para los años en que no hay mapa o el mapa es incoherente (conquistas de Alejandro, primeros años de los mongoles, inicios otomano e inca, descolonización británica, etc.). Entre dos mapas clave, la transición se interpola.
+- Fronteras: [historical-basemaps](https://github.com/aourednik/historical-basemaps) de André Ourednik (GPL-3.0) y [Natural Earth](https://www.naturalearthdata.com/) (dominio público), con reconstrucciones propias para los años en que no hay mapa o el mapa es incoherente (conquistas de Alejandro, primeros años de los mongoles, inicios otomano, inca y azteca, ocupaciones de Cosroes II, imperios coloniales portugués y francés sobre fronteras actuales, descolonización británica, etc.). Entre dos mapas clave, la transición se interpola.
 - La superficie «en el mapa» se mide sobre esos polígonos e incluye territorios reclamados o tributarios, por lo que puede diferir del máximo estimado por los historiadores (Taagepera, Turchin y otros), que se muestra aparte.
+- Los imperios coloniales (español, portugués, francés y británico) se dibujan en buena parte sobre fronteras actuales, de modo que en algunos años exageran el territorio realmente controlado; Brasil, por ejemplo, aparece con su extensión actual desde mediados del siglo XVIII.
 - Las fronteras son aproximadas y las fechas antiguas, orientativas.
 
 ### Regenerar las fronteras
