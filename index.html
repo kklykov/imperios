@@ -44,7 +44,12 @@ h1{font:600 clamp(28px,3.1vw,40px)/1.05 Spectral,Georgia,serif;letter-spacing:-.
 .emp path.on{stroke:#fff;stroke-width:1.6}
 .emp.sel{opacity:.92}
 .lbl{fill:#fff;font-weight:600;paint-order:stroke;stroke:rgba(10,30,36,.85);stroke-width:3.5px;stroke-linejoin:round;text-anchor:middle;pointer-events:none;font-size:12px}
-.pin circle{stroke:#fff;stroke-width:1.4;vector-effect:non-scaling-stroke;cursor:pointer}
+.pin{cursor:pointer}
+.pin .hit{fill:transparent}
+.pin .halo{fill:#fff;stroke:rgba(6,20,26,.6);stroke-width:1}
+.pin .ring{fill:none;stroke:#fff;stroke-width:2;opacity:0}
+.pin.new .ring{animation:pulse 1.8s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pulse{0%{transform:scale(1);opacity:.95}100%{transform:scale(2.8);opacity:0}}
 .yr{position:absolute;left:16px;top:12px;color:#fff;pointer-events:none;text-shadow:0 1px 8px rgba(0,0,0,.45)}
 #bigY{font:600 clamp(30px,4vw,50px)/1 Spectral,Georgia,serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
 #bigSub{font-size:14px;opacity:.85;margin-top:4px}
@@ -404,9 +409,10 @@ function viewBox(){ // part of the map not covered by the floating UI
   const b = $('#bottom'); if(b && !document.body.classList.contains('dockopen') && b.offsetHeight) bottomH = b.offsetHeight;
   const top = 128; return [0, top, W, Math.max(top+140, H-bottomH-6)];
 }
+function pinT(d){ const p = proj([d.v[2],d.v[1]]) || [0,0]; return `translate(${p[0]},${p[1]}) scale(${1/K})`; }
 function scaleDeps(){
   gLbl.selectAll('text').style('font-size', 12/K+'px').style('stroke-width', 3.5/K+'px');
-  gPin.selectAll('circle').attr('r', d => (d.e.id===sel?6:4.5)/K);
+  gPin.selectAll('g.pin').attr('transform', pinT);
 }
 function fitEmpire(e){
   if(!e.kf) return;
@@ -449,11 +455,18 @@ function render(force){
   // pins
   const win = playing ? Math.max(15, speed*3) : 30, pins = [];
   for(const e of EMP){ if(!alive(e,t) || !showsOnMap(e)) continue;
-    e.ev.forEach((v,i)=>{ const age=t-v[0]; if(age>=-0.5 && age<=win) pins.push({e,i,v,o:Math.max(.3,1-age/win)}); });
+    e.ev.forEach((v,i)=>{ const age=t-v[0]; if(age>=-0.5 && age<=win) pins.push({e,i,v,o:Math.max(.6,1-age/win)}); });
   }
-  gPin.selectAll('circle').data(pins, d=>d.e.id+d.i).join(en => en.append('circle').on('click',(ev,d)=>{ev.stopPropagation(); openPop(d.e,d.i);}))
-    .attr('cx', d=>(proj([d.v[2],d.v[1]])||[0,0])[0]).attr('cy', d=>(proj([d.v[2],d.v[1]])||[0,0])[1])
-    .attr('r', d=>(d.e.id===sel?6:4.5)/K).attr('fill', d=>d.e.c).attr('opacity', d=>d.o);
+  // newest event (preferably of the selected empire) pulses
+  const mine = pins.filter(d=>d.e.id===sel), pool = mine.length ? mine : pins;
+  const newest = pool.reduce((a,d) => !a || d.v[0]>a.v[0] ? d : a, null);
+  gPin.selectAll('g.pin').data(pins, d=>d.e.id+'-'+d.i).join(en => {
+      const g = en.append('g').attr('class','pin').on('click',(ev,d)=>{ ev.stopPropagation(); openPop(d.e,d.i); });
+      g.append('circle').attr('class','hit').attr('r',13); g.append('circle').attr('class','ring'); g.append('circle').attr('class','halo'); g.append('circle').attr('class','core');
+      return g; })
+    .attr('transform', pinT).attr('opacity', d=>d.o).classed('new', d=>d===newest)
+    .each(function(d){ const big = d.e.id===sel, g = d3.select(this);
+      g.select('.halo').attr('r', big?8:6); g.select('.ring').attr('r', big?8:6); g.select('.core').attr('r', big?4:3).attr('fill', d.e.c); });
   // lanes playhead + range
   if(laneX){ const x=laneX(t); phLine.setAttribute('x1',x); phLine.setAttribute('x2',x); }
   const rng=$('#rng'); if(+rng.value!==Math.round(t)) rng.value=Math.round(t);
@@ -756,10 +769,12 @@ document.addEventListener('keydown', ev => {
 // hover tooltip on empires
 svg.on('pointermove', ev => {
   if(ev.pointerType==='touch') return;
-  const g = ev.target.closest && ev.target.closest('.emp');
-  if(!g){ tip.hidden=true; return; }
-  const e = BY[g.dataset.id]; const r = mapbox.getBoundingClientRect();
-  tip.textContent = `${e.n} · ${phaseOf(e,t)} · ${km(areaAt(e,t))}`;
+  const pn = ev.target.closest && ev.target.closest('.pin');
+  const g = !pn && ev.target.closest && ev.target.closest('.emp');
+  if(!pn && !g){ tip.hidden=true; return; }
+  const r = mapbox.getBoundingClientRect();
+  if(pn){ const d = d3.select(pn).datum(); tip.textContent = `${yr(d.v[0])} · ${d.v[3]}`; }
+  else { const e = BY[g.dataset.id]; tip.textContent = `${e.n} · ${phaseOf(e,t)} · ${km(areaAt(e,t))}`; }
   tip.hidden=false; const x=ev.clientX-r.left, y=ev.clientY-r.top;
   tip.style.left = Math.min(W-tip.offsetWidth-8, x+14)+'px'; tip.style.top = Math.max(8, y-34)+'px';
 }).on('pointerleave', () => { tip.hidden=true; });
