@@ -18,6 +18,8 @@ Página interactiva con un mapa del mundo y una línea temporal para explorar 26
 - **Comparar tamaño**: desde la ficha, una silueta del imperio que se puede arrastrar por el mapa conservando su tamaño real (se rota sobre la esfera, así que se deforma como lo haría el propio mapa).
 - **Clasificación del año**: los imperios presentes ordenados por superficie, que se reordenan al avanzar el tiempo (en el móvil, los chips superiores van ordenados y muestran la superficie).
 - **Capitales**: un marcador cuadrado en la capital de cada imperio, que cambia cuando se traslada (Roma → Mediolanum → Rávena, Moscú → San Petersburgo…).
+- **Hitos con tipo y filtro**: cada hito es de un tipo (guerras y conquistas, política, cultura y ciencia, exploración y comercio, crisis y revueltas), con su icono en el mapa, la lista, los avisos y las ventanas. La fila «Hitos» (en el móvil, dentro de Opciones) filtra qué tipos se muestran; el filtro se aplica también a «Pausar en cada hito» y se recuerda entre visitas.
+- **Más contexto**: tres hitos clave por imperio tienen un texto ampliado («Leer más» en la lista y en la ventana del mapa), y cada hito enlaza a Wikipedia en el idioma de la página (al artículo correspondiente o, si no lo hay, a la búsqueda).
 - **Relaciones**: en la ficha, enlaces a predecesores, sucesores, rivales y contactos que llevan a ese imperio en el año adecuado.
 - **Enlaces a un momento**: la dirección guarda imperio, año e idioma (`?e=roma&y=117&lang=es`) y el botón «Copiar enlace» de la ficha la copia (en el móvil abre el menú de compartir).
 - Atajos de teclado: barra espaciadora (reproducir/pausar), flechas (±1 año), Mayús + flechas (±10 años).
@@ -29,8 +31,8 @@ Imperios incluidos: aqueménida, Alejandro Magno, maurya, Roma (república e imp
 
 | Archivo | Contenido |
 | --- | --- |
-| `index.html` | La página: estilos, lógica y datos estructurales de cada imperio (fechas, colores, fases, coordenadas de los hitos). |
-| `es.json`, `en.json` | Todos los textos en cada idioma: interfaz, fichas, fases e hitos (en el mismo orden que en `index.html`). Para añadir un idioma basta con traducir uno de estos archivos y añadir su código a `LANGS` y al selector. |
+| `index.html` | La página: estilos, lógica y datos estructurales de cada imperio (fechas, colores, fases, coordenadas y tipo de los hitos). |
+| `es.json`, `en.json` | Todos los textos en cada idioma: interfaz, fichas, fases e hitos (en el mismo orden que en `index.html`). Cada hito es `[título, descripción, texto ampliado, artículo de Wikipedia]`; los dos últimos son opcionales. Para añadir un idioma basta con traducir uno de estos archivos y añadir su código a `LANGS` y al selector. |
 | `imperios.json` | Fronteras de cada imperio en sus años clave (TopoJSON, objeto `keyframes`, propiedades `e` = imperio, `y` = año, `a` = superficie en miles de km²). |
 | `land.json` | Contorno de los continentes (Natural Earth 1:110m vía `world-atlas`). |
 | `scripts/build.py` | Script que genera las fronteras a partir de las fuentes. |
